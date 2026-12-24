@@ -30,7 +30,7 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/images/logo.jpg"
-  adaptive_icon_background: "#121315"
-  adaptive_icon_foreground: "assets/images/logo.jpg"
+  image_path: "assets/images/app_icon.png"
+  adaptive_icon_background: "#1C1D1F"
+  adaptive_icon_foreground: "assets/images/app_icon.png"
   remove_alpha_ios: true
