@@ -76,8 +76,8 @@ jobs:
         run: |
           cp android/app/src/main/AndroidManifest.xml /tmp/custom_AndroidManifest.xml
           cp android/app/src/main/kotlin/com/fathakkir/fathakkir/MainActivity.kt /tmp/custom_MainActivity.kt
-          rm -rf android
-          flutter create . --org com.fathakkir --project-name fathakkir --platforms=android
+          rm -rf android ios
+          flutter create . --org com.fathakkir --project-name fathakkir --platforms=android,ios
           rm -f test/widget_test.dart
           cp /tmp/custom_AndroidManifest.xml android/app/src/main/AndroidManifest.xml
           mkdir -p android/app/src/main/kotlin/com/fathakkir/fathakkir
