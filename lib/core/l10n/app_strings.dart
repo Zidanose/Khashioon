@@ -161,6 +161,16 @@ class AppStrings {
     }
   }
 
+  String middleTashahhudLabel(int rakah, {required bool useArabicDigits}) {
+    final r = formatArabicNumber(
+      rakah,
+      useArabicDigits: isArabic && useArabicDigits,
+    );
+    return isArabic
+        ? 'التشهد الأوسط • الركعة $r'
+        : "Middle Tashahhud • Rak'ah $r";
+  }
+
   String finalTashahhudLabel(int rakah, {required bool useArabicDigits}) {
     final r = formatArabicNumber(
       rakah,
@@ -182,13 +192,13 @@ class AppStrings {
 
   // الإعدادات
   String get sensorTestTitle =>
-      isArabic ? 'فحص استجابة الاستشعار' : 'Test Sujood Sensor';
+      isArabic ? 'فحص الاستشعار التلقائي' : 'Test Smart Dual Sensor';
   String get sensorTestNear => isArabic
       ? 'تم رصد الاقتراب بنجاح — يعمل بكفاءة'
       : 'Proximity detected — Working smoothly';
   String get sensorTestFar => isArabic
-      ? 'مرّر يدك فوق الشاشة للتأكد من الاستجابة'
-      : 'Hover your hand above the screen to test';
+      ? 'مرّر يدك فوق الشاشة للتجربة (يعمل عن بُعد وفي الظلام تلقائياً)'
+      : 'Hover your hand above the screen (Distance + Dark sensor active together)';
 
   String get sensorModeTitle =>
       isArabic ? 'طريقة استشعار السجود' : 'Sujood Sensing Mode';

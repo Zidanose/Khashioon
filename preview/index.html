@@ -1002,6 +1002,7 @@
     let sujoodInRakah = 0;
     let totalSujood = 0;
     let isNearNow = false;
+    let isMiddleTashahhud = false;
     let isFinalTashahhud = false;
     let holdTimer = null;
 
@@ -1197,6 +1198,7 @@
       sujoodInRakah = 0;
       totalSujood = 0;
       isNearNow = false;
+      isMiddleTashahhud = false;
       isFinalTashahhud = false;
       renderPrayerState();
       openScreen('screen-prayer');
@@ -1219,8 +1221,14 @@
 
       const progEl = document.getElementById('prayer-rakah-progress');
       const rTxt = formatNum(currentRakah);
+      const inTashahhud = isMiddleTashahhud || isFinalTashahhud;
       if (isFinalTashahhud) {
         progEl.textContent = c.alertTashahhud(rTxt);
+        progEl.style.color = '#EEF1F4';
+      } else if (isMiddleTashahhud) {
+        progEl.textContent = settings.lang === 'ar'
+          ? `التشهد الأوسط • الركعة ${rTxt}`
+          : `Middle Tashahhud • Rak'ah ${rTxt}`;
         progEl.style.color = '#EEF1F4';
       } else if (selectedOption.target !== null) {
         const totTxt = formatNum(selectedOption.target);
@@ -1236,12 +1244,12 @@
       }
 
       // أيقونة القيام أو التشهد المتكاملة + الرقم
-      document.getElementById('rakah-posture-icon').innerHTML = isFinalTashahhud
+      document.getElementById('rakah-posture-icon').innerHTML = inTashahhud
         ? tashahhudSvg(84, activeGold)
         : rakahSvg(92, numColor);
       const numEl = document.getElementById('rakah-number');
       numEl.textContent = rTxt;
-      numEl.className = 'rakah-number' + (isFinalTashahhud ? ' tashahhud' : (settings.dimScreen ? '' : ' bright'));
+      numEl.className = 'rakah-number' + (inTashahhud ? ' tashahhud' : (settings.dimScreen ? '' : ' bright'));
 
       // أيقونتا السجدة الكبيرتان
       for (const idx of [1, 2]) {
@@ -1262,10 +1270,15 @@
       document.getElementById('sim-sujood-btn').style.display = isFinalTashahhud ? 'none' : 'inline-block';
     }
 
-    // محاكاة مستشعر المكالمات: النزول (isNear = true) ثم الرفع (isNear = false)
+    // محاكاة مستشعر المكالمات + الاستشعار عن بُعد معاً
     function onProximityNear() {
       if (isFinalTashahhud || isNearNow) return;
       isNearNow = true;
+      if (isMiddleTashahhud) {
+        isMiddleTashahhud = false;
+        currentRakah++;
+        sujoodInRakah = 0;
+      }
       totalSujood++;
       sujoodInRakah++;
       if (navigator.vibrate) navigator.vibrate(35);
@@ -1278,6 +1291,8 @@
       if (sujoodInRakah >= 2) {
         if (selectedOption.target !== null && currentRakah >= selectedOption.target) {
           isFinalTashahhud = true;
+        } else if (selectedOption.target !== null && selectedOption.target >= 3 && currentRakah === 2) {
+          isMiddleTashahhud = true;
         } else {
           currentRakah++;
           sujoodInRakah = 0;

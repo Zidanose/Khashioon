@@ -113,6 +113,43 @@ void main() {
       engine.dispose();
     });
 
+    test('صلاة المغرب (٣ ركعات): يُظهر التشهد الأوسط في الركعة ٢ ثم الأخير في ٣',
+        () async {
+      final engine = PrayerEngine(
+        targetRakaat: 3,
+        proximityAdapter: adapter,
+        debounceDuration: const Duration(seconds: 3),
+        minSujoodHold: Duration.zero,
+        clock: () => currentTime,
+      )..start();
+
+      // الركعة ١ (سجدتان) → ينتقل للركعة ٢
+      await performSujood(advanceBeforeSujood: const Duration(seconds: 5));
+      await performSujood(advanceBeforeSujood: const Duration(seconds: 4));
+      expect(engine.currentRakah, 2);
+      expect(engine.isMiddleTashahhud, isFalse);
+
+      // الركعة ٢ (سجدتان) → يدخل «التشهد الأوسط» مع بقاء الرقم ٢
+      await performSujood(advanceBeforeSujood: const Duration(seconds: 10));
+      await performSujood(advanceBeforeSujood: const Duration(seconds: 4));
+      expect(engine.currentRakah, 2);
+      expect(engine.isMiddleTashahhud, isTrue);
+      expect(engine.isInTashahhud, isTrue);
+
+      // أول سجدة في الركعة ٣ → ينتقل تلقائياً للركعة ٣ (السجدة ١)
+      await performSujood(advanceBeforeSujood: const Duration(seconds: 20));
+      expect(engine.currentRakah, 3);
+      expect(engine.sujoodInCurrentRakah, 1);
+      expect(engine.isMiddleTashahhud, isFalse);
+
+      // السجدة ٢ في الركعة ٣ → «التشهد الأخير»
+      await performSujood(advanceBeforeSujood: const Duration(seconds: 4));
+      expect(engine.currentRakah, 3);
+      expect(engine.isFinalTashahhud, isTrue);
+
+      engine.dispose();
+    });
+
     test('التراجع عن آخر سجدة يُعيد الحالة بدقة', () {
       final engine = PrayerEngine(
         targetRakaat: 2,

@@ -5,8 +5,8 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../core/l10n/app_strings.dart';
 import '../core/theme/app_theme.dart';
 import '../models/prayer_preset.dart';
-import '../services/camera_proximity_adapter.dart';
 import '../services/dnd_service.dart';
+import '../services/hybrid_proximity_adapter.dart';
 import '../services/prayer_engine.dart';
 import '../services/proximity_adapter.dart';
 import '../services/settings_service.dart';
@@ -33,7 +33,7 @@ class PrayerScreen extends StatefulWidget {
 
 class _PrayerScreenState extends State<PrayerScreen> {
   late final PrayerEngine _engine;
-  CameraProximityAdapter? _ownedCameraAdapter;
+  HybridProximityAdapter? _ownedHybridAdapter;
 
   @override
   void initState() {
@@ -50,13 +50,12 @@ class _PrayerScreenState extends State<PrayerScreen> {
     ProximityAdapter adapter;
     if (widget.proximityAdapter != null) {
       adapter = widget.proximityAdapter!;
-    } else if (widget.settings.sensorMode == 'camera') {
-      _ownedCameraAdapter = CameraProximityAdapter(
+    } else {
+      // تشغيل مستشعر المكالمات + الاستشعار عن بُعد معاً تلقائياً
+      _ownedHybridAdapter = HybridProximityAdapter(
         sensitivity: widget.settings.distanceSensitivity,
       );
-      adapter = _ownedCameraAdapter!;
-    } else {
-      adapter = const HardwareProximityAdapter();
+      adapter = _ownedHybridAdapter!;
     }
 
     _engine = PrayerEngine(
@@ -80,7 +79,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
   @override
   void dispose() {
     _engine.dispose();
-    _ownedCameraAdapter?.dispose();
+    _ownedHybridAdapter?.dispose();
     // استعادة وضع الهاتف الطبيعي تلقائياً فور إنهاء الصلاة
     if (widget.settings.autoDndAndroid) {
       DndService.restoreDnd();
@@ -164,17 +163,23 @@ class _PrayerScreenState extends State<PrayerScreen> {
                                       useArabicDigits:
                                           widget.settings.useArabicDigits,
                                     )
-                                  : strings.rakahOfTotal(
-                                      current: _engine.currentRakah,
-                                      total: widget.option.targetRakaat,
-                                      useArabicDigits:
-                                          widget.settings.useArabicDigits,
-                                    ),
+                                  : _engine.isMiddleTashahhud
+                                      ? strings.middleTashahhudLabel(
+                                          _engine.currentRakah,
+                                          useArabicDigits:
+                                              widget.settings.useArabicDigits,
+                                        )
+                                      : strings.rakahOfTotal(
+                                          current: _engine.currentRakah,
+                                          total: widget.option.targetRakaat,
+                                          useArabicDigits:
+                                              widget.settings.useArabicDigits,
+                                        ),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w600,
-                                color: _engine.isFinalTashahhud
+                                color: _engine.isInTashahhud
                                     ? AppColors.goldSoft
                                     : numberColor.withValues(alpha: 0.85),
                               ),
@@ -215,7 +220,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                if (_engine.isFinalTashahhud)
+                                if (_engine.isInTashahhud)
                                   TashahhudPostureIcon(
                                     size: 185,
                                     color: activeGold,
@@ -232,7 +237,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
                                     fontSize: 185,
                                     fontWeight: FontWeight.w300,
                                     height: 1.0,
-                                    color: _engine.isFinalTashahhud
+                                    color: _engine.isInTashahhud
                                         ? AppColors.goldSoft
                                         : numberColor,
                                   ),

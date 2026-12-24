@@ -10,28 +10,20 @@ enum PrayerPhase {
   /// المصلي في حالة سجود حالياً (الوجه قريب من المستشعر).
   inSujood,
 
+  /// أتمّ السجدة الثانية من الركعة الثانية في صلاة من ٣ أو ٤ ركعات (التشهد الأوسط).
+  middleTashahhud,
+
   /// أتمّ السجدة الثانية من الركعة الأخيرة (في التشهد الأخير).
   finalTashahhud,
 }
 
-/// محرك عدّ السجدات والركعات باستخدام مستشعر القرب.
-///
-/// القاعدة الشرعية والعملية:
-/// - يبدأ المصلي في الركعة 1 (0 سجدات).
-/// - عند السجدة الأولى (بعد الثبات مدة `minSujoodHold` ومراعاة `debounce`):
-///   تُسجَّل السجدة 1 من الركعة الحالية (`● ○`).
-/// - عند السجدة الثانية:
-///   تُسجَّل السجدة 2 من الركعة الحالية (`● ●`).
-/// - عند الرفع من السجدة الثانية:
-///   - إذا كانت هذه الركعة الأخيرة في صلاة محددة → ينتقل لمرحلة «التشهد الأخير».
-///   - وإلا (تبقّت ركعات أو في الوضع الحر) → ينتقل للركعة التالية (`currentRakah + 1`)
-///     وتعود نقاط السجود إلى (`○ ○`).
+/// محرك عدّ السجدات والركعات باستخدام المستشعر الهجين (مستشعر القرب + الاستشعار عن بُعد).
 class PrayerEngine extends ChangeNotifier {
   PrayerEngine({
     required this.targetRakaat,
     required ProximityAdapter proximityAdapter,
     Duration debounceDuration = const Duration(seconds: 3),
-    Duration minSujoodHold = const Duration(milliseconds: 400),
+    Duration minSujoodHold = const Duration(milliseconds: 200),
     DateTime Function()? clock,
     this.onSujoodDetected,
     this.onRakahCompleted,
@@ -66,9 +58,14 @@ class PrayerEngine extends ChangeNotifier {
   bool get isNear => _isNear;
   bool get isPaused => _isPaused;
   PrayerPhase get phase => _phase;
+  bool get isMiddleTashahhud => _phase == PrayerPhase.middleTashahhud;
   bool get isFinalTashahhud => _phase == PrayerPhase.finalTashahhud;
+  bool get isInTashahhud => isMiddleTashahhud || isFinalTashahhud;
 
-  /// بدء الاستماع لمستشعر القرب.
+  bool get _shouldPauseForMiddleTashahhud =>
+      targetRakaat != null && targetRakaat! >= 3 && _currentRakah == 2;
+
+  /// بدء الاستماع للمستشعرات.
   void start() {
     _subscription?.cancel();
     _subscription = _proximityAdapter.isNearStream.listen(_handleProximityEvent);
@@ -115,8 +112,13 @@ class PrayerEngine extends ChangeNotifier {
     final now = _clock();
     if (_lastSujoodTime != null &&
         now.difference(_lastSujoodTime!) < _debounceDuration) {
-      // حركة سريعة أو ارتداد خلال فترة الحماية (Debounce) → تُتجاهل
       return;
+    }
+
+    // عند السجود الأول بعد «التشهد الأوسط» ننتقل تلقائياً للركعة الثالثة (السجدة ١)
+    if (_phase == PrayerPhase.middleTashahhud) {
+      _currentRakah++;
+      _sujoodInCurrentRakah = 0;
     }
 
     _countedDuringCurrentNear = true;
@@ -131,12 +133,17 @@ class PrayerEngine extends ChangeNotifier {
   void _onRise() {
     _holdTimer?.cancel();
 
-    if (_phase == PrayerPhase.finalTashahhud) return;
+    if (_phase == PrayerPhase.finalTashahhud ||
+        _phase == PrayerPhase.middleTashahhud) {
+      return;
+    }
 
     if (_sujoodInCurrentRakah >= 2) {
       onRakahCompleted?.call();
       if (targetRakaat != null && _currentRakah >= targetRakaat!) {
         _phase = PrayerPhase.finalTashahhud;
+      } else if (_shouldPauseForMiddleTashahhud) {
+        _phase = PrayerPhase.middleTashahhud;
       } else {
         _currentRakah++;
         _sujoodInCurrentRakah = 0;
@@ -151,6 +158,11 @@ class PrayerEngine extends ChangeNotifier {
   void simulateSujood() {
     if (_isPaused || _phase == PrayerPhase.finalTashahhud) return;
 
+    if (_phase == PrayerPhase.middleTashahhud) {
+      _currentRakah++;
+      _sujoodInCurrentRakah = 0;
+    }
+
     _totalSujoodCount++;
     _sujoodInCurrentRakah++;
     _lastSujoodTime = _clock();
@@ -159,6 +171,8 @@ class PrayerEngine extends ChangeNotifier {
       onRakahCompleted?.call();
       if (targetRakaat != null && _currentRakah >= targetRakaat!) {
         _phase = PrayerPhase.finalTashahhud;
+      } else if (_shouldPauseForMiddleTashahhud) {
+        _phase = PrayerPhase.middleTashahhud;
       } else {
         _currentRakah++;
         _sujoodInCurrentRakah = 0;
@@ -175,11 +189,20 @@ class PrayerEngine extends ChangeNotifier {
     if (_totalSujoodCount == 0) return;
 
     _totalSujoodCount--;
-    if (_phase == PrayerPhase.finalTashahhud) {
+    if (_phase == PrayerPhase.finalTashahhud ||
+        _phase == PrayerPhase.middleTashahhud) {
       _phase = PrayerPhase.praying;
       _sujoodInCurrentRakah = 1;
     } else if (_sujoodInCurrentRakah > 0) {
       _sujoodInCurrentRakah--;
+      if (_sujoodInCurrentRakah == 0 &&
+          _currentRakah == 3 &&
+          targetRakaat != null &&
+          targetRakaat! >= 3) {
+        _currentRakah = 2;
+        _sujoodInCurrentRakah = 2;
+        _phase = PrayerPhase.middleTashahhud;
+      }
     } else if (_currentRakah > 1) {
       _currentRakah--;
       _sujoodInCurrentRakah = 1;
