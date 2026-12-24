@@ -19,10 +19,12 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Generate iOS platform boilerplate while keeping custom Info.plist
+      - name: Generate clean iOS project & restore custom Info.plist
         run: |
           cp ios/Runner/Info.plist /tmp/custom_Info.plist
+          rm -rf ios
           flutter create . --org com.khashioon --project-name fathakkir --platforms=ios
+          rm -f test/widget_test.dart
           cp /tmp/custom_Info.plist ios/Runner/Info.plist
 
       - name: Install dependencies & generate official app icons
@@ -70,11 +72,13 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Generate Android platform boilerplate while keeping custom Manifest & DND MainActivity
+      - name: Generate clean Android project & restore custom Manifest & DND MainActivity
         run: |
           cp android/app/src/main/AndroidManifest.xml /tmp/custom_AndroidManifest.xml
           cp android/app/src/main/kotlin/com/fathakkir/fathakkir/MainActivity.kt /tmp/custom_MainActivity.kt
+          rm -rf android
           flutter create . --org com.fathakkir --project-name fathakkir --platforms=android
+          rm -f test/widget_test.dart
           cp /tmp/custom_AndroidManifest.xml android/app/src/main/AndroidManifest.xml
           mkdir -p android/app/src/main/kotlin/com/fathakkir/fathakkir
           cp /tmp/custom_MainActivity.kt android/app/src/main/kotlin/com/fathakkir/fathakkir/MainActivity.kt
