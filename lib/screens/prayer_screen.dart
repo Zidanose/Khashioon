@@ -5,6 +5,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../core/l10n/app_strings.dart';
 import '../core/theme/app_theme.dart';
 import '../models/prayer_preset.dart';
+import '../services/camera_proximity_adapter.dart';
 import '../services/dnd_service.dart';
 import '../services/prayer_engine.dart';
 import '../services/proximity_adapter.dart';
@@ -32,6 +33,7 @@ class PrayerScreen extends StatefulWidget {
 
 class _PrayerScreenState extends State<PrayerScreen> {
   late final PrayerEngine _engine;
+  CameraProximityAdapter? _ownedCameraAdapter;
 
   @override
   void initState() {
@@ -45,10 +47,21 @@ class _PrayerScreenState extends State<PrayerScreen> {
       DndService.enablePrayerDnd();
     }
 
+    ProximityAdapter adapter;
+    if (widget.proximityAdapter != null) {
+      adapter = widget.proximityAdapter!;
+    } else if (widget.settings.sensorMode == 'camera') {
+      _ownedCameraAdapter = CameraProximityAdapter(
+        sensitivity: widget.settings.distanceSensitivity,
+      );
+      adapter = _ownedCameraAdapter!;
+    } else {
+      adapter = const HardwareProximityAdapter();
+    }
+
     _engine = PrayerEngine(
       targetRakaat: widget.option.targetRakaat,
-      proximityAdapter:
-          widget.proximityAdapter ?? const HardwareProximityAdapter(),
+      proximityAdapter: adapter,
       debounceDuration: Duration(seconds: widget.settings.debounceSeconds),
       minSujoodHold: Duration(milliseconds: widget.settings.minSujoodHoldMs),
       onSujoodDetected: (_, __) {
@@ -67,6 +80,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
   @override
   void dispose() {
     _engine.dispose();
+    _ownedCameraAdapter?.dispose();
     // استعادة وضع الهاتف الطبيعي تلقائياً فور إنهاء الصلاة
     if (widget.settings.autoDndAndroid) {
       DndService.restoreDnd();

@@ -182,13 +182,34 @@ class AppStrings {
 
   // الإعدادات
   String get sensorTestTitle =>
-      isArabic ? 'فحص مستشعر القرب (المكالمات)' : 'Test Call Proximity Sensor';
+      isArabic ? 'فحص استجابة الاستشعار' : 'Test Sujood Sensor';
   String get sensorTestNear => isArabic
-      ? 'تم رصد الاقتراب بنجاح — المستشعر يعمل'
-      : 'Proximity detected — Sensor is working';
+      ? 'تم رصد الاقتراب بنجاح — يعمل بكفاءة'
+      : 'Proximity detected — Working smoothly';
   String get sensorTestFar => isArabic
-      ? 'قرّب يدك من أعلى الشاشة للتأكد من استجابة المستشعر'
-      : 'Hover your hand over the top earpiece sensor to test';
+      ? 'مرّر يدك فوق الشاشة للتأكد من الاستجابة'
+      : 'Hover your hand above the screen to test';
+
+  String get sensorModeTitle =>
+      isArabic ? 'طريقة استشعار السجود' : 'Sujood Sensing Mode';
+  String get sensorModeCamera =>
+      isArabic ? 'عن بُعد (١٥–٤٠ سم)' : 'Distance (15–40 cm)';
+  String get sensorModeProximity =>
+      isArabic ? 'مستشعر المكالمات' : 'Call Sensor (Dark)';
+  String get sensorModeCameraHint => isArabic
+      ? 'يحس بالاقتراب بدون تلامس عبر قياس الظل محلياً بدون تصوير.'
+      : 'Senses from a comfortable distance via local light-drop only (no photos).';
+  String get sensorModeProximityHint => isArabic
+      ? 'يعمل في الظلام الدامس عند الاقتراب القريب من أعلى الشاشة.'
+      : 'Works in pitch darkness when close to the top earpiece.';
+
+  String get sensitivityTitle =>
+      isArabic ? 'مسافة الاستشعار (الحساسية)' : 'Sensing Distance (Sensitivity)';
+  String sensitivityLabel(int level) {
+    if (level == 1) return isArabic ? 'قريب (~١٥ سم)' : 'Close (~15 cm)';
+    if (level == 3) return isArabic ? 'بعيد (~٤٠ سم)' : 'Far (~40 cm)';
+    return isArabic ? 'متوسط (~٢٥ سم)' : 'Medium (~25 cm)';
+  }
 
   String get debounceTitle => isArabic
       ? 'الفاصل الزمني بين السجدتين'
@@ -296,11 +317,11 @@ class AppStrings {
       : 'The app never connects to external servers and requires no internet connection.';
 
   String get privacySensorTitle => isArabic
-      ? 'مستشعر المكالمات فقط — بدون كاميرا'
-      : 'Proximity Sensor Only — No Camera';
+      ? 'استشعار محلي بدون تصوير أو حفظ'
+      : 'Local Sensing Only — Zero Recording';
   String get privacySensorDesc => isArabic
-      ? 'يعتمد التطبيق فقط على مستشعر القرب (المكالمات) المدمج في الهاتف لرصد السجود، دون التقاط أي صور أو أصوات.'
-      : 'Uses only the built-in phone call proximity sensor to detect prostration, with zero camera or microphone access.';
+      ? 'في وضع الاستشعار عن بُعد يُستخدم مستشعر الكاميرا الأمامية لقياس تغيّر سطوع الإضاءة فقط في الذاكرة دون التقاط أو حفظ أي صور أو صوت، ويمكنك التبديل لمستشعر المكالمات في أي وقت.'
+      : 'In Distance mode, the front camera measures ambient brightness changes in memory only — no photos, video, or audio are ever captured or stored. You can switch to the call proximity sensor anytime.';
 
   String get privacyNoDataTitle => isArabic
       ? 'لا يجمع أو يشارك أي بيانات'

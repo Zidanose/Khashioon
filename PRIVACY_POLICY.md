@@ -11,8 +11,8 @@
 - لا يحتوي على إعلانات أو أدوات تحليل أو تتبع.
 
 ## 2. استخدام المستشعرات
-- يستخدم التطبيق **مستشعر القرب (Proximity Sensor)** المدمج في الجهاز محلياً فقط لحساب عدد السجدات والركعات أثناء الصلاة.
-- لا يستخدم التطبيق الكاميرا أو الميكروفون أو الموقع الجغرافي.
+- يتيح التطبيق وضع **الاستشعار عن بُعد** (قياس تغيّر سطوع الإضاءة محلياً في الذاكرة عبر الكاميرا الأمامية دون التقاط أو حفظ أي صور أو فيديو أو صوت)، أو وضع **مستشعر القرب (المكالمات)** في الظلام الدامس.
+- لا يستخدم التطبيق الميكروفون أو الموقع الجغرافي.
 
 ## 3. التخزين المحلي
 تُحفظ إعدادات التطبيق البسيطة (مثل الفاصل الزمني بين السجدتين أو تفضيل الأرقام العربية) محلياً على جهازك فقط ويمكن حذفها في أي وقت بإزالة التطبيق.
@@ -32,8 +32,8 @@
 - There are no ads, analytics SDKs, or tracking technologies.
 
 ## 2. Sensor Usage
-- The app uses the device's built-in **Proximity Sensor** locally on-device solely to count prostrations (sujood) and rak'ahs during prayer.
-- The app does not access the camera, microphone, or location.
+- The app offers **Distance Sensing** (measuring ambient brightness drop locally in memory via the front camera with zero photo, video, or audio capture) or **Call Proximity Sensor** mode for pitch darkness.
+- The app never accesses the microphone or location.
 
 ## 3. Local Storage
 Simple user preferences (such as debounce duration and numeral style) are stored locally on your device only.

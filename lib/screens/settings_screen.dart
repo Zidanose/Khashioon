@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../core/l10n/app_strings.dart';
 import '../core/theme/app_theme.dart';
+import '../services/camera_proximity_adapter.dart';
 import '../services/dnd_service.dart';
 import '../services/proximity_adapter.dart';
 import '../services/settings_service.dart';
@@ -26,6 +27,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen>
     with WidgetsBindingObserver {
   StreamSubscription<bool>? _sensorSub;
+  CameraProximityAdapter? _ownedCameraAdapter;
   bool _isNearNow = false;
   bool _hasDndPermission = false;
 
@@ -34,8 +36,27 @@ class _SettingsScreenState extends State<SettingsScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _refreshDndPermission();
-    final adapter =
-        widget.proximityAdapter ?? const HardwareProximityAdapter();
+    _bindLiveSensorTest();
+  }
+
+  void _bindLiveSensorTest() {
+    _sensorSub?.cancel();
+    _ownedCameraAdapter?.dispose();
+    _ownedCameraAdapter = null;
+
+    final s = widget.settingsController.settings;
+    ProximityAdapter adapter;
+    if (widget.proximityAdapter != null) {
+      adapter = widget.proximityAdapter!;
+    } else if (s.sensorMode == 'camera') {
+      _ownedCameraAdapter = CameraProximityAdapter(
+        sensitivity: s.distanceSensitivity,
+      );
+      adapter = _ownedCameraAdapter!;
+    } else {
+      adapter = const HardwareProximityAdapter();
+    }
+
     _sensorSub = adapter.isNearStream.listen((near) {
       if (mounted) {
         setState(() => _isNearNow = near);
@@ -61,6 +82,7 @@ class _SettingsScreenState extends State<SettingsScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _sensorSub?.cancel();
+    _ownedCameraAdapter?.dispose();
     super.dispose();
   }
 
@@ -135,6 +157,102 @@ class _SettingsScreenState extends State<SettingsScreen>
               ),
 
               const SizedBox(height: 16),
+
+              // اختيار طريقة استشعار السجود (عن بُعد 15–40 سم أو مستشعر المكالمات)
+              _SectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      strings.sensorModeTitle,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<String>(
+                        segments: [
+                          ButtonSegment(
+                            value: 'camera',
+                            label: Text(
+                              strings.sensorModeCamera,
+                              style: const TextStyle(fontSize: 12.5),
+                            ),
+                          ),
+                          ButtonSegment(
+                            value: 'proximity',
+                            label: Text(
+                              strings.sensorModeProximity,
+                              style: const TextStyle(fontSize: 12.5),
+                            ),
+                          ),
+                        ],
+                        selected: {s.sensorMode},
+                        onSelectionChanged: (selection) async {
+                          await widget.settingsController.update(
+                            s.copyWith(sensorMode: selection.first),
+                          );
+                          _bindLiveSensorTest();
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      s.sensorMode == 'camera'
+                          ? strings.sensorModeCameraHint
+                          : strings.sensorModeProximityHint,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    if (s.sensorMode == 'camera') ...[
+                      const SizedBox(height: 14),
+                      const Divider(color: AppColors.emeraldBorder, height: 1),
+                      const SizedBox(height: 12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            strings.sensitivityTitle,
+                            style: const TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            strings.sensitivityLabel(s.distanceSensitivity),
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              color: AppColors.goldSoft,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Slider(
+                        value: s.distanceSensitivity.toDouble(),
+                        min: 1,
+                        max: 3,
+                        divisions: 2,
+                        onChanged: (val) async {
+                          await widget.settingsController.update(
+                            s.copyWith(distanceSensitivity: val.round()),
+                          );
+                          _bindLiveSensorTest();
+                        },
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 14),
 
               // اختيار اللغة (العربية / English)
               _SectionCard(

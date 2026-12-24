@@ -2,6 +2,8 @@
     <!-- إذن إبقاء الشاشة مضاءة أثناء الصلاة وإذن عدم الإزعاج التلقائي فقط — بدون إنترنت أو كاميرا أو موقع -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
 
     <application
         android:label="خَاشِعُونَ"

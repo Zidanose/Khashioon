@@ -5,8 +5,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AppSettings {
   const AppSettings({
     this.languageCode = 'ar',
+    this.sensorMode = 'camera',
+    this.distanceSensitivity = 2,
     this.debounceSeconds = 3,
-    this.minSujoodHoldMs = 400,
+    this.minSujoodHoldMs = 200,
     this.hapticFeedback = true,
     this.showDndReminder = true,
     this.autoDndAndroid = true,
@@ -17,6 +19,12 @@ class AppSettings {
 
   /// لغة التطبيق: 'ar' للعربية أو 'en' للإنجليزية.
   final String languageCode;
+
+  /// طريقة الاستشعار: 'camera' (عن بُعد 15–40 سم) أو 'proximity' (مستشعر المكالمات).
+  final String sensorMode;
+
+  /// حساسية مسافة الاستشعار عن بُعد: 1 قريب، 2 متوسط، 3 بعيد.
+  final int distanceSensitivity;
 
   /// الحد الأدنى للزمن بين سجدتين (بالثواني) لتجنب العدّ بالخطأ.
   final int debounceSeconds;
@@ -44,6 +52,8 @@ class AppSettings {
 
   AppSettings copyWith({
     String? languageCode,
+    String? sensorMode,
+    int? distanceSensitivity,
     int? debounceSeconds,
     int? minSujoodHoldMs,
     bool? hapticFeedback,
@@ -55,6 +65,8 @@ class AppSettings {
   }) {
     return AppSettings(
       languageCode: languageCode ?? this.languageCode,
+      sensorMode: sensorMode ?? this.sensorMode,
+      distanceSensitivity: distanceSensitivity ?? this.distanceSensitivity,
       debounceSeconds: debounceSeconds ?? this.debounceSeconds,
       minSujoodHoldMs: minSujoodHoldMs ?? this.minSujoodHoldMs,
       hapticFeedback: hapticFeedback ?? this.hapticFeedback,
@@ -69,6 +81,8 @@ class AppSettings {
 
 class SettingsController extends ChangeNotifier {
   static const _kLang = 'language_code';
+  static const _kSensorMode = 'sensor_mode';
+  static const _kSensitivity = 'distance_sensitivity';
   static const _kDebounce = 'debounce_seconds';
   static const _kHoldMs = 'min_sujood_hold_ms';
   static const _kHaptic = 'haptic_feedback';
@@ -85,8 +99,10 @@ class SettingsController extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     _settings = AppSettings(
       languageCode: prefs.getString(_kLang) ?? 'ar',
+      sensorMode: prefs.getString(_kSensorMode) ?? 'camera',
+      distanceSensitivity: prefs.getInt(_kSensitivity) ?? 2,
       debounceSeconds: prefs.getInt(_kDebounce) ?? 3,
-      minSujoodHoldMs: prefs.getInt(_kHoldMs) ?? 400,
+      minSujoodHoldMs: prefs.getInt(_kHoldMs) ?? 200,
       hapticFeedback: prefs.getBool(_kHaptic) ?? true,
       showDndReminder: prefs.getBool(_kDnd) ?? true,
       autoDndAndroid: prefs.getBool(_kAutoDnd) ?? true,
@@ -108,6 +124,8 @@ class SettingsController extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await Future.wait([
       prefs.setString(_kLang, next.languageCode),
+      prefs.setString(_kSensorMode, next.sensorMode),
+      prefs.setInt(_kSensitivity, next.distanceSensitivity),
       prefs.setInt(_kDebounce, next.debounceSeconds),
       prefs.setInt(_kHoldMs, next.minSujoodHoldMs),
       prefs.setBool(_kHaptic, next.hapticFeedback),
