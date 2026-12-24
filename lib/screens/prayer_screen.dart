@@ -134,8 +134,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
                               strings.prayerOptionScreenTitle(widget.option),
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                fontSize: 26,
-                                fontWeight: FontWeight.w700,
+                                fontSize: 30,
+                                fontWeight: FontWeight.w800,
                                 color: widget.settings.dimScreen
                                     ? AppColors.gold
                                     : AppColors.goldSoft,
@@ -150,7 +150,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
                                 ),
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 19,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.goldDim,
                                 ),
@@ -172,11 +172,11 @@ class _PrayerScreenState extends State<PrayerScreen> {
                                     ),
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w500,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
                                 color: _engine.isFinalTashahhud
                                     ? AppColors.goldSoft
-                                    : numberColor.withValues(alpha: 0.78),
+                                    : numberColor.withValues(alpha: 0.85),
                               ),
                             ),
                           ],
@@ -203,67 +203,79 @@ class _PrayerScreenState extends State<PrayerScreen> {
                     ),
                   ),
 
-                  // الوسط: أيقونة الركعة + رقم الركعة الضخم + أيقونتا السجدة الكبيرتان
+                  // الوسط: أيقونة الركعة الكبيرة المضيئة + رقم الركعة الضخم + أيقونتا السجدة الكبيرتان
                   Expanded(
                     child: Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              if (_engine.isFinalTashahhud)
-                                TashahhudPostureIcon(
-                                  size: 86,
-                                  color: activeGold,
-                                )
-                              else
-                                RakahPostureIcon(
-                                  size: 92,
-                                  color: numberColor.withValues(alpha: 0.8),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                if (_engine.isFinalTashahhud)
+                                  TashahhudPostureIcon(
+                                    size: 185,
+                                    color: activeGold,
+                                  )
+                                else
+                                  RakahPostureIcon(
+                                    size: 195,
+                                    color: numberColor,
+                                  ),
+                                const SizedBox(width: 12),
+                                AnimatedDefaultTextStyle(
+                                  duration: const Duration(milliseconds: 250),
+                                  style: TextStyle(
+                                    fontSize: 185,
+                                    fontWeight: FontWeight.w300,
+                                    height: 1.0,
+                                    color: _engine.isFinalTashahhud
+                                        ? AppColors.goldSoft
+                                        : numberColor,
+                                  ),
+                                  child: Text(rakahText),
                                 ),
-                              const SizedBox(width: 18),
-                              AnimatedDefaultTextStyle(
-                                duration: const Duration(milliseconds: 250),
-                                style: TextStyle(
-                                  fontSize: 175,
-                                  fontWeight: FontWeight.w300,
-                                  height: 1.0,
-                                  color: _engine.isFinalTashahhud
-                                      ? activeGold
-                                      : numberColor,
-                                ),
-                                child: Text(rakahText),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 28),
+                              ],
+                            ),
+                            const SizedBox(height: 28),
 
-                          // أيقونتا السجدة الكبيرتان (السجدة ١ والسجدة ٢)
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _SujoodBadge(
-                                index: 1,
-                                isCompleted: _engine.sujoodInCurrentRakah >= 1,
-                                isCurrentActive: isInSujoodNow &&
-                                    _engine.sujoodInCurrentRakah == 1,
-                                activeColor: activeGold,
-                                useArabicDigits: useArabic,
-                              ),
-                              const SizedBox(width: 22),
-                              _SujoodBadge(
-                                index: 2,
-                                isCompleted: _engine.sujoodInCurrentRakah >= 2,
-                                isCurrentActive: isInSujoodNow &&
-                                    _engine.sujoodInCurrentRakah == 2,
-                                activeColor: activeGold,
-                                useArabicDigits: useArabic,
-                              ),
-                            ],
-                          ),
-                        ],
+                            // بطاقتا السجدة الكبيرتان بوضوح عالٍ وخط كبير
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _SujoodBadge(
+                                    index: 1,
+                                    label: strings.isArabic
+                                        ? 'السجدة ${formatArabicNumber(1, useArabicDigits: useArabic)}'
+                                        : 'Sujood 1',
+                                    isCompleted:
+                                        _engine.sujoodInCurrentRakah >= 1,
+                                    isCurrentActive: isInSujoodNow &&
+                                        _engine.sujoodInCurrentRakah == 1,
+                                    activeColor: activeGold,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: _SujoodBadge(
+                                    index: 2,
+                                    label: strings.isArabic
+                                        ? 'السجدة ${formatArabicNumber(2, useArabicDigits: useArabic)}'
+                                        : 'Sujood 2',
+                                    isCompleted:
+                                        _engine.sujoodInCurrentRakah >= 2,
+                                    isCurrentActive: isInSujoodNow &&
+                                        _engine.sujoodInCurrentRakah == 2,
+                                    activeColor: activeGold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -350,55 +362,56 @@ class _PrayerScreenState extends State<PrayerScreen> {
 class _SujoodBadge extends StatelessWidget {
   const _SujoodBadge({
     required this.index,
+    required this.label,
     required this.isCompleted,
     required this.isCurrentActive,
     required this.activeColor,
-    required this.useArabicDigits,
   });
 
   final int index;
+  final String label;
   final bool isCompleted;
   final bool isCurrentActive;
   final Color activeColor;
-  final bool useArabicDigits;
 
   @override
   Widget build(BuildContext context) {
-    final iconColor = isCompleted ? activeColor : AppColors.sujoodInactive;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
       decoration: BoxDecoration(
         color: isCurrentActive
-            ? activeColor.withValues(alpha: 0.16)
+            ? const Color(0xFF1F2327)
             : isCompleted
-                ? activeColor.withValues(alpha: 0.08)
-                : const Color(0xFF0A0D0C),
-        borderRadius: BorderRadius.circular(20),
+                ? const Color(0xFF15181B)
+                : const Color(0xFF0C0E10),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: isCurrentActive
-              ? activeColor
+              ? AppColors.goldSoft
               : isCompleted
-                  ? activeColor.withValues(alpha: 0.65)
-                  : const Color(0xFF1F2724),
-          width: isCurrentActive ? 1.8 : 1.2,
+                  ? AppColors.gold.withValues(alpha: 0.7)
+                  : const Color(0xFF23272B),
+          width: isCurrentActive ? 2.0 : 1.3,
         ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           SujoodPostureIcon(
-            size: 46,
-            color: iconColor,
+            size: 76,
+            color: isCompleted ? activeColor : AppColors.sujoodInactive,
             filled: isCompleted,
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 10),
           Text(
-            formatArabicNumber(index, useArabicDigits: useArabicDigits),
+            label,
             style: TextStyle(
-              fontSize: 15,
+              fontSize: 22,
               fontWeight: FontWeight.w700,
-              color: isCompleted ? AppColors.goldSoft : AppColors.textMuted,
+              color: isCompleted
+                  ? AppColors.goldSoft
+                  : AppColors.textSecondary,
             ),
           ),
         ],
