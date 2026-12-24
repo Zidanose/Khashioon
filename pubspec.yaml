@@ -1,0 +1,35 @@
+name: fathakkir
+description: "خَاشِعُونَ — مُعِينُ المُصَلِّي: تطبيق هادئ لعدّ الركعات والسجدات باستخدام مستشعر القرب بدون إنترنت."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  proximity_sensor: ^1.3.8
+  wakelock_plus: ^1.2.8
+  shared_preferences: ^2.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/logo.jpg"
+  adaptive_icon_background: "#121315"
+  adaptive_icon_foreground: "assets/images/logo.jpg"
+  remove_alpha_ios: true

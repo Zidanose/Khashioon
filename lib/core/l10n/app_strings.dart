@@ -1,0 +1,352 @@
+import '../theme/app_theme.dart';
+import '../../models/prayer_preset.dart';
+
+/// نصوص التطبيق الكاملة باللغتين العربية والإنجليزية.
+class AppStrings {
+  const AppStrings(this.languageCode);
+
+  final String languageCode;
+  bool get isArabic => languageCode == 'ar';
+
+  String get appName => isArabic ? 'خَاشِعُونَ' : "Khashi'oon";
+  String get appSubtitle => isArabic ? 'مُعِينُ المُصَلِّي' : 'Prayer Companion';
+  String get homePrompt => isArabic
+      ? 'اختر الصلاة ثم ضع الهاتف أمامك في موضع السجود'
+      : 'Choose a prayer, then place your phone in front of you at sujood position';
+
+  String get offlineBanner => isArabic
+      ? 'يعمل بالكامل بدون إنترنت، باستخدام مستشعر المكالمات فقط، بدون كاميرا أو حفظ بيانات.'
+      : 'Works 100% offline using only the call proximity sensor — no camera, no tracking, no data saved.';
+
+  String get settings => isArabic ? 'الإعدادات' : 'Settings';
+  String get privacy => isArabic ? 'الخصوصية' : 'Privacy';
+  String get language => isArabic ? 'اللغة' : 'Language';
+  String get languageToggleLabel => isArabic ? 'EN' : 'عربي';
+
+  // تذكير عدم الإزعاج
+  String get dndTitle => isArabic ? 'تذكير لخشوعٍ أتمّ' : 'For Deeper Focus';
+  String get dndBody => isArabic
+      ? 'يُنصح بتفعيل وضع «عدم الإزعاج» في هاتفك قبل وضع الهاتف في موضع السجود، حتى لا تقطع المكالمات أو الإشعارات صلاتك.'
+      : 'We recommend enabling Do Not Disturb before placing your phone on the prayer mat so calls and alerts do not interrupt your prayer.';
+  String startPrayerButton(String prayerName) =>
+      isArabic ? 'بدء صلاة $prayerName' : 'Start $prayerName Prayer';
+  String get dndDontShowAgain => isArabic
+      ? 'البدء وعدم إظهار هذا التذكير مجدداً'
+      : 'Start and do not show this again';
+
+  // شاشة الصلاة والتنبيه الحي للسجدة والركعة
+  String choosePrayerKindPrompt(String id) {
+    final name = prayerName(id);
+    return isArabic ? 'اختر نوع صلاة $name' : 'Choose $name Prayer Type';
+  }
+
+  String dndCompactHint() => isArabic
+      ? 'يُنصح بتفعيل وضع «عدم الإزعاج» قبل البدء'
+      : 'Tip: Enable Do Not Disturb before starting';
+
+  String optionKindLabel(PrayerKind kind) {
+    switch (kind) {
+      case PrayerKind.fard:
+        return isArabic ? 'الفرض' : 'Fard (Obligatory)';
+      case PrayerKind.sunnahBefore:
+        return isArabic ? 'سنة قبلية' : 'Sunnah Before';
+      case PrayerKind.sunnahAfter:
+        return isArabic ? 'سنة بعدية' : 'Sunnah After';
+      case PrayerKind.witr:
+        return isArabic ? 'الوتر' : 'Witr';
+      case PrayerKind.free:
+        return isArabic ? 'نافلة / عدّ حر' : 'Nafl / Free';
+    }
+  }
+
+  String rakaatCountLabel(int? count, {required bool useArabicDigits}) {
+    if (count == null) {
+      return isArabic ? 'عدّ مفتوح' : 'Open';
+    }
+    if (isArabic) {
+      if (count == 1) return 'ركعة واحدة';
+      if (count == 2) return 'ركعتان';
+      final n = formatArabicNumber(count, useArabicDigits: useArabicDigits);
+      return '$n ركعات';
+    }
+    return count == 1 ? "1 Rak'ah" : "$count Rak'ahs";
+  }
+
+  String optionKindShortLabel(PrayerKind kind) {
+    switch (kind) {
+      case PrayerKind.fard:
+        return isArabic ? 'فرض' : 'Fard';
+      case PrayerKind.sunnahBefore:
+        return isArabic ? 'سنة قبلية' : 'Sunnah Before';
+      case PrayerKind.sunnahAfter:
+        return isArabic ? 'سنة بعدية' : 'Sunnah After';
+      case PrayerKind.witr:
+        return isArabic ? 'الوتر' : 'Witr';
+      case PrayerKind.free:
+        return isArabic ? 'نافلة' : 'Nafl';
+    }
+  }
+
+  String prayerOptionScreenTitle(PrayerOption option) {
+    final name = prayerName(option.prayerId);
+    if (isArabic) {
+      return option.prayerId == 'nafl' ? 'صلاة نافلة' : 'صلاة $name';
+    }
+    return option.prayerId == 'nafl' ? 'Nafl Prayer' : '$name Prayer';
+  }
+
+  String prayerScreenTitle(String id) {
+    final name = prayerName(id);
+    if (isArabic) {
+      return id == 'nafl' ? 'صلاة نافلة' : 'صلاة $name';
+    }
+    return id == 'nafl' ? 'Nafl Prayer' : '$name Prayer';
+  }
+
+  String rakahOfTotal({
+    required int current,
+    required int? total,
+    required bool useArabicDigits,
+  }) {
+    final cur = formatArabicNumber(
+      current,
+      useArabicDigits: isArabic && useArabicDigits,
+    );
+    if (total == null) {
+      return isArabic ? 'الركعة $cur' : "Rak'ah $cur";
+    }
+    final tot = formatArabicNumber(
+      total,
+      useArabicDigits: isArabic && useArabicDigits,
+    );
+    return isArabic ? 'الركعة $cur من $tot' : "Rak'ah $cur of $tot";
+  }
+
+  String rakahLabel(int rakah, {required bool useArabicDigits}) {
+    final n = formatArabicNumber(
+      rakah,
+      useArabicDigits: isArabic && useArabicDigits,
+    );
+    return isArabic ? 'الركعة $n' : "Rak'ah $n";
+  }
+
+  String sujoodAlert({
+    required int sujood,
+    required int rakah,
+    required bool useArabicDigits,
+    required bool isInSujoodNow,
+  }) {
+    final s = formatArabicNumber(
+      sujood,
+      useArabicDigits: isArabic && useArabicDigits,
+    );
+    final r = formatArabicNumber(
+      rakah,
+      useArabicDigits: isArabic && useArabicDigits,
+    );
+    if (isArabic) {
+      if (sujood == 0) {
+        return 'الركعة $r • بانتظار السجدة الأولى';
+      }
+      return isInSujoodNow
+          ? 'أنت الآن في السجدة $s من الركعة $r'
+          : 'السجدة $s من الركعة $r';
+    } else {
+      if (sujood == 0) {
+        return "Rak'ah $r • Ready for Sujood 1";
+      }
+      return isInSujoodNow
+          ? "Sujood $s of Rak'ah $r (Detected)"
+          : "Sujood $s of Rak'ah $r";
+    }
+  }
+
+  String finalTashahhudLabel(int rakah, {required bool useArabicDigits}) {
+    final r = formatArabicNumber(
+      rakah,
+      useArabicDigits: isArabic && useArabicDigits,
+    );
+    return isArabic
+        ? 'التشهد الأخير • أتممت الركعة $r'
+        : "Final Tashahhud • Rak'ah $r Complete";
+  }
+
+  String get pausedLabel => isArabic ? 'متوقف مؤقتاً' : 'Paused';
+  String get holdToEnd =>
+      isArabic ? 'اضغط مطوّلاً للإنهاء' : 'Hold to End Prayer';
+  String get finishAccepted =>
+      isArabic ? 'تقبّل الله • إنهاء الصلاة' : 'May Allah Accept • Finish';
+  String get simulateSujood => isArabic ? 'محاكاة سجدة' : 'Simulate Sujood';
+  String get undoTooltip =>
+      isArabic ? 'تراجع عن آخر سجدة' : 'Undo last sujood';
+
+  // الإعدادات
+  String get sensorTestTitle =>
+      isArabic ? 'فحص مستشعر القرب (المكالمات)' : 'Test Call Proximity Sensor';
+  String get sensorTestNear => isArabic
+      ? 'تم رصد الاقتراب بنجاح — المستشعر يعمل'
+      : 'Proximity detected — Sensor is working';
+  String get sensorTestFar => isArabic
+      ? 'قرّب يدك من أعلى الشاشة للتأكد من استجابة المستشعر'
+      : 'Hover your hand over the top earpiece sensor to test';
+
+  String get debounceTitle => isArabic
+      ? 'الفاصل الزمني بين السجدتين'
+      : 'Minimum Time Between Sujoods';
+  String get debounceSub => isArabic
+      ? 'يمنع احتساب الحركة السريعة كسجدتين متتاليتين.'
+      : 'Prevents quick movement from being counted twice.';
+  String secondsLabel(int sec, {required bool useArabicDigits}) {
+    final n = formatArabicNumber(
+      sec,
+      useArabicDigits: isArabic && useArabicDigits,
+    );
+    return isArabic ? '$n ثوانٍ' : '$n sec';
+  }
+
+  String get dimScreenTitle =>
+      isArabic ? 'إضاءة خافتة في شاشة الصلاة' : 'Dimmed Prayer Display';
+  String get dimScreenSub => isArabic
+      ? 'لون هادئ مريح للعين في الإضاءة المنخفضة'
+      : 'Gentle, low-glare appearance in dark rooms';
+
+  String get dndToggleTitle =>
+      isArabic ? 'تذكير وضع «عدم الإزعاج»' : 'Do Not Disturb Reminder';
+  String get dndToggleSub => isArabic
+      ? 'تنبيه لطيف قبل بدء الصلاة'
+      : 'Gentle reminder before starting prayer';
+
+  String get hapticTitle =>
+      isArabic ? 'اهتزاز خفيف عند السجود والركعة' : 'Gentle Haptic Feedback';
+  String get hapticSub => isArabic
+      ? 'اهتزاز هادئ يؤكد رصد السجدة دون صوت'
+      : 'Subtle silent vibration when sujood is sensed';
+
+  String get arabicDigitsTitle => isArabic
+      ? 'استخدام الأرقام العربية (١، ٢، ٣)'
+      : 'Use Eastern Arabic Numerals (١، ٢، ٣)';
+
+  String get simulationTitle => isArabic
+      ? 'وضع التجربة (محاكاة السجود)'
+      : 'Test Mode (Simulate Sujood)';
+  String get simulationSub => isArabic
+      ? 'يُظهر زرّاً مؤقتاً لتجربة العدّ باللمس'
+      : 'Shows a temporary tap button to test counting';
+
+  String get privacyRowTitle =>
+      isArabic ? 'الخصوصية وآلية العمل' : 'Privacy & How It Works';
+  String get privacyRowSub => isArabic
+      ? 'بدون إنترنت، بدون كاميرا، بدون تتبع'
+      : 'Offline only, no camera, no tracking';
+
+  // الصامت التلقائي لأندرويد وأتمتة آيفون (وضع الطيران / عدم الإزعاج)
+  String get autoSilenceTitle => isArabic
+      ? 'صامت تلقائي أثناء الصلاة (أندرويد)'
+      : 'Auto Silent / DND During Prayer (Android)';
+  String get autoSilenceSub => isArabic
+      ? 'يمنع المكالمات والإشعارات فور البدء ويعيد الهاتف لوضعه تلقائياً عند الانتهاء'
+      : 'Silences calls & alerts on start and restores automatically when finished';
+  String get dndPermissionGranted => isArabic
+      ? 'صلاحية «عدم الإزعاج» مفعّلة بنجاح'
+      : 'Do Not Disturb access granted';
+  String get dndPermissionNeeded => isArabic
+      ? 'اضغط هنا لمنح صلاحية «عدم الإزعاج» (مرة واحدة)'
+      : 'Tap here to grant Do Not Disturb permission (one-time)';
+
+  String get iosAutoRowTitle => isArabic
+      ? 'وضع الطيران والصامت التلقائي (آيفون)'
+      : 'Auto Airplane & DND Setup (iPhone)';
+  String get iosAutoRowSub => isArabic
+      ? 'تفعيل وإيقاف تلقائي في ٣ خطوات عبر تطبيق الاختصارات'
+      : 'Automatic on/off in 3 steps via Apple Shortcuts';
+
+  String get iosAutoScreenTitle => isArabic
+      ? 'الأتمتة التلقائية على آيفون'
+      : 'iPhone Auto Silence';
+  String get iosAutoIntro => isArabic
+      ? 'لأن نظام iOS يحمي إعدادات وضع الطيران والصامت، يمكنك ربط تطبيق «خَاشِعُونَ» بتطبيق الاختصارات (Shortcuts) المدمج في الآيفون مرة واحدة ليعمل تلقائياً عند كل صلاة:'
+      : "Because iOS protects Airplane Mode and Focus settings, link Khashi'oon once with Apple’s built-in Shortcuts app so it runs automatically every prayer:";
+
+  String get iosStep1Title => isArabic
+      ? '١. افتح تطبيق «الاختصارات» (Shortcuts)'
+      : '1. Open Apple Shortcuts';
+  String get iosStep1Desc => isArabic
+      ? 'اختر تبويب «التحكم التلقائي» (Automation) من الأسفل ثم اضغط «+» واختر «التطبيق» (App).'
+      : 'Tap the "Automation" tab at the bottom, tap "+", then choose "App".';
+
+  String get iosStep2Title => isArabic
+      ? '٢. عند فتح تطبيق «خَاشِعُونَ»'
+      : "2. When Khashi'oon Is Opened";
+  String get iosStep2Desc => isArabic
+      ? 'اختر تطبيق «خَاشِعُونَ» مع خيار «مفتوح» (Is Opened) و«تشغيل فوري» (Run Immediately)، ثم أضف إجراء «تعيين نمط الطيران: تشغيل» أو «تعيين التركيز: عدم الإزعاج».'
+      : 'Select "Khashi\'oon", choose "Is Opened" + "Run Immediately", then add "Set Airplane Mode: On" (or "Set Focus: Do Not Disturb").';
+
+  String get iosStep3Title => isArabic
+      ? '٣. عند إغلاق تطبيق «خَاشِعُونَ»'
+      : "3. When Khashi'oon Is Closed";
+  String get iosStep3Desc => isArabic
+      ? 'كرّر نفس الخطوة مع خيار «مغلق» (Is Closed) واجعل الإجراء «إيقاف نمط الطيران» أو «إيقاف عدم الإزعاج» ليعود هاتفك طبيعياً فور انتهاء الصلاة.'
+      : 'Repeat once more with "Is Closed" and set the action to "Turn Off" so your iPhone returns to normal right after prayer.';
+
+  // شاشة الخصوصية
+  String get privacyOfflineTitle =>
+      isArabic ? 'يعمل بالكامل بدون إنترنت' : '100% Offline';
+  String get privacyOfflineDesc => isArabic
+      ? 'لا يتصل التطبيق بأي خوادم خارجية ولا يحتاج اتصالاً بالإنترنت في أي وقت.'
+      : 'The app never connects to external servers and requires no internet connection.';
+
+  String get privacySensorTitle => isArabic
+      ? 'مستشعر المكالمات فقط — بدون كاميرا'
+      : 'Proximity Sensor Only — No Camera';
+  String get privacySensorDesc => isArabic
+      ? 'يعتمد التطبيق فقط على مستشعر القرب (المكالمات) المدمج في الهاتف لرصد السجود، دون التقاط أي صور أو أصوات.'
+      : 'Uses only the built-in phone call proximity sensor to detect prostration, with zero camera or microphone access.';
+
+  String get privacyNoDataTitle => isArabic
+      ? 'لا يجمع أو يشارك أي بيانات'
+      : 'No Data Collected or Shared';
+  String get privacyNoDataDesc => isArabic
+      ? 'لا توجد حسابات، ولا إعلانات، ولا أدوات تتبع. تُحفظ تفضيلاتك البسيطة محلياً على جهازك فقط.'
+      : 'No accounts, no ads, no analytics. Only your simple preferences are stored locally on your device.';
+
+  // أسماء الصلوات
+  String prayerName(String id) {
+    switch (id) {
+      case 'fajr':
+        return isArabic ? 'الفجر' : 'Fajr';
+      case 'dhuhr':
+        return isArabic ? 'الظهر' : 'Dhuhr';
+      case 'asr':
+        return isArabic ? 'العصر' : 'Asr';
+      case 'maghrib':
+        return isArabic ? 'المغرب' : 'Maghrib';
+      case 'isha':
+        return isArabic ? 'العشاء' : 'Isha';
+      case 'nafl':
+      default:
+        return isArabic ? 'نافلة / حر' : 'Nafl / Free';
+    }
+  }
+
+  String prayerSubtitle(String id) {
+    switch (id) {
+      case 'fajr':
+        return isArabic ? 'الفرض وسنة قبلية' : 'Fard & Sunnah Before';
+      case 'dhuhr':
+        return isArabic
+            ? 'الفرض والسنن القبلية والبعدية'
+            : 'Fard, Before & After';
+      case 'asr':
+        return isArabic ? 'الفرض وسنة قبلية' : 'Fard & Sunnah Before';
+      case 'maghrib':
+        return isArabic ? 'الفرض وسنة بعدية' : 'Fard & Sunnah After';
+      case 'isha':
+        return isArabic ? 'الفرض والبعدية والوتر' : 'Fard, After & Witr';
+      case 'nafl':
+      default:
+        return isArabic
+            ? 'عدّ مفتوح للقيام والسنن'
+            : 'Open counter for Sunnah & Qiyam';
+    }
+  }
+}

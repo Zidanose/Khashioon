@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>خَاشِعُونَ — Khashi'oon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --emerald-deep: #0C0D0E;
+      --emerald-surface: #141618;
+      --emerald-card: #1B1E21;
+      --emerald-border: #2C3136;
+      --gold: #D6DADF;
+      --gold-soft: #EEF1F4;
+      --gold-dim: #8C939B;
+      --true-black: #000000;
+      --text-primary: #F3F5F7;
+      --text-secondary: #9EA5AD;
+      --text-muted: #636A72;
+      --prayer-bright: #EDF0F3;
+      --prayer-dim: #9CA3AB;
+      --sujood-inactive: #282C30;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Tajawal', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top, #1E2125 0%, #050506 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 12px;
+    }
+
+    .phone-frame {
+      width: 394px;
+      max-width: 100%;
+      height: 830px;
+      max-height: 92vh;
+      background: var(--emerald-deep);
+      border-radius: 44px;
+      border: 6px solid #23262A;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(214, 218, 223, 0.16);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .notch {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 110px;
+      height: 26px;
+      background: #000;
+      border-radius: 16px;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      padding-top: 44px;
+      background: var(--emerald-deep);
+    }
+
+    .screen.active { display: flex; }
+    .screen.prayer-bg { background: var(--true-black); }
+
+    /* Header */
+    .home-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px 8px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid rgba(212, 175, 95, 0.4);
+    }
+
+    .brand-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--gold-soft);
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lang-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--emerald-border);
+      background: var(--emerald-surface);
+      color: var(--gold-soft);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lang-btn:hover { background: var(--emerald-card); }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      border: none;
+      background: transparent;
+      color: var(--gold-soft);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover { background: rgba(212, 175, 95, 0.12); }
+
+    .intro-text {
+      padding: 16px 20px 14px;
+      font-size: 15.5px;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* Prayer Grid */
+    .prayer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      padding: 0 20px;
+    }
+
+    .prayer-card {
+      background: var(--emerald-card);
+      border: 1px solid var(--emerald-border);
+      border-radius: 22px;
+      padding: 18px;
+      min-height: 128px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s, background 0.2s;
+      color: inherit;
+      font-family: inherit;
+    }
+
+    .prayer-card:hover { border-color: var(--gold-dim); background: #22262A; }
+    .prayer-card:active { transform: scale(0.97); }
+
+    .prayer-icon { color: var(--gold); font-size: 24px; }
+    .prayer-name { font-size: 19px; font-weight: 700; color: var(--text-primary); }
+    .prayer-sub { font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; }
+
+    .privacy-banner {
+      margin: 20px 20px 24px;
+      padding: 14px 16px;
+      background: var(--emerald-surface);
+      border: 1px solid var(--emerald-border);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    /* Centered Floating Modal Card */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+    }
+    .sheet-backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      background: var(--emerald-surface);
+      border-radius: 28px;
+      padding: 20px 20px 22px;
+      text-align: center;
+      border: 1.2px solid var(--emerald-border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      animation: cardPop 0.2s ease-out;
+    }
+
+    @keyframes cardPop {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .card-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .card-modal-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .card-close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .card-close-btn:hover { background: rgba(255, 255, 255, 0.08); }
+
+    .option-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 0 0 14px;
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 106px;
+      padding: 15px;
+      border-radius: 20px;
+      border: 1px solid var(--emerald-border);
+      background: var(--emerald-card);
+      color: var(--text-primary);
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      text-align: start;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.2s;
+    }
+
+    .option-btn:hover { border-color: var(--gold-dim); }
+    .option-btn:active { transform: scale(0.97); }
+
+    .option-btn.fard {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--emerald-deep);
+    }
+
+    .option-btn-badge { font-size: 18px; }
+    .option-btn-title { font-size: 16px; font-weight: 700; }
+    .option-btn-count { font-size: 12.5px; font-weight: 600; color: var(--gold-soft); margin-top: 3px; }
+    .option-btn.fard .option-btn-count { color: rgba(10, 46, 34, 0.82); }
+
+    .dnd-inline-tip {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Prayer Screen */
+    .prayer-top {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 24px 10px;
+      text-align: center;
+    }
+
+    .prayer-top-title {
+      font-size: 27px;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1.2;
+    }
+
+    .prayer-top-title.bright {
+      color: var(--gold-soft);
+    }
+
+    .prayer-top-kind {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--gold-dim);
+      margin-top: 3px;
+    }
+
+    .prayer-top-sub {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--prayer-dim);
+      margin-top: 4px;
+    }
+
+    .undo-btn {
+      position: absolute;
+      inset-inline-end: 20px;
+      top: 16px;
+      background: none; border: none; color: #4C5C55; font-size: 20px;
+      cursor: pointer; padding: 6px; visibility: hidden;
+    }
+    .undo-btn.visible { visibility: visible; }
+
+    /* Live Sujood Alert Pill */
+    .status-pill-wrap {
+      padding: 6px 20px 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 18px;
+      border-radius: 18px;
+      background: #101513;
+      border: 1px solid #222B27;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      transition: all 0.25s ease;
+      text-align: center;
+    }
+
+    .status-pill.active-alert {
+      background: rgba(212, 175, 95, 0.16);
+      border-color: var(--gold);
+      color: var(--gold-soft);
+      box-shadow: 0 0 24px rgba(212, 175, 95, 0.18);
+    }
+
+    .prayer-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+    }
+
+    .rakah-hero {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .rakah-number {
+      font-size: 168px;
+      font-weight: 300;
+      line-height: 1;
+      color: var(--prayer-dim);
+      transition: color 0.25s;
+    }
+
+    .rakah-number.bright { color: var(--prayer-bright); }
+    .rakah-number.tashahhud { color: var(--gold-dim); }
+
+    /* Two Large Sujood Posture Badges */
+    .sujood-row {
+      display: flex;
+      gap: 20px;
+      margin-top: 26px;
+    }
+
+    .luxury-icon {
+      display: block;
+      object-fit: contain;
+      mix-blend-mode: screen;
+      filter: grayscale(100%) brightness(1.18) contrast(1.06);
+      transition: opacity 0.25s ease, filter 0.25s ease, transform 0.25s ease;
+    }
+
+    .luxury-icon.dimmed {
+      opacity: 0.22;
+      filter: grayscale(100%) brightness(0.75);
+    }
+
+    .luxury-icon.active {
+      opacity: 1;
+      filter: grayscale(100%) brightness(1.25) contrast(1.1) drop-shadow(0 0 12px rgba(220, 226, 232, 0.35));
+    }
+
+    .sujood-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 14px 12px;
+      border-radius: 22px;
+      background: #08090A;
+      border: 1.5px solid #202327;
+      transition: all 0.22s ease;
+      min-width: 132px;
+    }
+
+    .sujood-badge.completed {
+      background: rgba(214, 218, 223, 0.08);
+      border-color: rgba(214, 218, 223, 0.45);
+    }
+
+    .sujood-badge.sensing {
+      background: rgba(214, 218, 223, 0.16);
+      border-color: var(--gold);
+      box-shadow: 0 0 26px rgba(214, 218, 223, 0.2);
+      transform: scale(1.03);
+    }
+
+    .sujood-badge-num {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .sujood-badge.completed .sujood-badge-num,
+    .sujood-badge.sensing .sujood-badge-num {
+      color: var(--gold-soft);
+    }
+
+    .prayer-bottom {
+      padding: 8px 24px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sim-btn {
+      padding: 11px 22px;
+      border-radius: 14px;
+      border: 1px solid #35443D;
+      background: rgba(212, 175, 95, 0.08);
+      color: var(--gold-soft);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sim-btn:active { background: rgba(212, 175, 95, 0.22); transform: scale(0.97); }
+
+    .end-hold-btn {
+      padding: 11px 22px;
+      border-radius: 14px;
+      border: 1px solid #1F2724;
+      background: transparent;
+      color: #5C6B65;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .end-finish-btn {
+      width: 100%; height: 50px; border-radius: 16px;
+      border: 1px solid var(--gold-dim); background: transparent;
+      color: var(--gold-soft); font-family: inherit; font-size: 16px; font-weight: 600;
+      cursor: pointer; display: none;
+    }
+
+    /* Sub Screens */
+    .sub-appbar {
+      display: flex; align-items: center; justify-content: space-between; padding: 8px 14px 12px;
+    }
+    .sub-title { font-size: 19px; font-weight: 700; }
+    .content-list { padding: 6px 20px 30px; display: flex; flex-direction: column; gap: 14px; }
+
+    .card-box {
+      background: var(--emerald-card); border: 1px solid var(--emerald-border);
+      border-radius: 20px; padding: 16px 18px;
+    }
+
+    .sensor-test-card { cursor: pointer; display: flex; align-items: center; gap: 14px; transition: border-color 0.2s; }
+    .sensor-test-card.near { border-color: var(--gold); }
+
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 0; border-bottom: 1px solid var(--emerald-border); gap: 12px;
+    }
+    .setting-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .setting-row:first-child { padding-top: 2px; }
+    .setting-title { font-size: 15px; font-weight: 600; }
+    .setting-sub { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--emerald-surface);
+      border: 1px solid var(--emerald-border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .seg-btn {
+      padding: 7px 14px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--gold);
+      color: var(--emerald-deep);
+    }
+
+    .toggle {
+      appearance: none; width: 46px; height: 26px; border-radius: 13px;
+      background: var(--emerald-border); position: relative; cursor: pointer; flex-shrink: 0;
+    }
+    .toggle::after {
+      content: ''; position: absolute; top: 3px; right: 3px; width: 20px; height: 20px;
+      border-radius: 50%; background: var(--text-secondary); transition: transform 0.2s;
+    }
+    .toggle:checked { background: var(--gold); }
+    .toggle:checked::after { transform: translateX(-20px); background: var(--emerald-deep); }
+
+    input[type="range"] { width: 100%; margin-top: 10px; accent-color: var(--gold); }
+
+    .preview-hint {
+      margin-top: 12px; font-size: 13px; color: var(--text-secondary); text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="phone-frame">
+    <div class="notch"></div>
+
+    <!-- الشاشة الرئيسية -->
+    <section id="screen-home" class="screen active">
+      <div class="home-header">
+        <div class="brand-row">
+          <img class="brand-logo" src="/assets/images/logo.jpg?v=3" alt="خَاشِعُونَ" />
+          <div>
+            <div class="brand-title" id="t-app-name">خَاشِعُونَ</div>
+            <div class="brand-sub" id="t-app-sub">مُعِينُ المُصَلِّي</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="lang-btn" id="lang-toggle-btn" onclick="toggleLanguage()">EN</button>
+          <button class="icon-btn" onclick="openScreen('screen-settings')" aria-label="Settings">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="currentColor"/>
+              <line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="currentColor"/>
+              <line x1="4" y1="18" x2="20" y2="18"/><circle cx="10" cy="18" r="2" fill="currentColor"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="intro-text" id="t-home-prompt">اختر الصلاة ثم ضع الهاتف أمامك في موضع السجود</div>
+
+      <div class="prayer-grid" id="prayer-grid"></div>
+
+      <div class="privacy-banner">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D6DADF" stroke-width="2" style="flex-shrink:0">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+        <span id="t-offline-banner">يعمل بالكامل بدون إنترنت، باستخدام مستشعر المكالمات فقط، بدون كاميرا أو حفظ بيانات.</span>
+      </div>
+    </section>
+
+    <!-- كارت عائم في منتصف الشاشة لاختيار الفرض / السنة القبلية / البعدية -->
+    <div id="options-sheet" class="sheet-backdrop" onclick="if(event.target===this) closeOptionsSheet()">
+      <div class="sheet">
+        <div class="card-modal-header">
+          <div class="card-modal-title-row">
+            <span id="options-sheet-icon"></span>
+            <span id="options-sheet-title">اختر نوع صلاة الظهر</span>
+          </div>
+          <button class="card-close-btn" onclick="closeOptionsSheet()" aria-label="Close">×</button>
+        </div>
+        <div class="option-list" id="options-list"></div>
+        <div class="dnd-inline-tip" id="options-dnd-tip"></div>
+      </div>
+    </div>
+
+    <!-- شاشة الصلاة (True Black OLED) -->
+    <section id="screen-prayer" class="screen prayer-bg">
+      <div class="prayer-top">
+        <div id="prayer-name-label" class="prayer-top-title">صلاة الفجر</div>
+        <div id="prayer-kind-label" class="prayer-top-kind">فرض</div>
+        <div id="prayer-rakah-progress" class="prayer-top-sub">الركعة ١ من ٢</div>
+        <button id="undo-btn" class="undo-btn" onclick="undoSujood()">↶</button>
+      </div>
+
+      <div class="prayer-center">
+        <!-- أيقونة الركعة الكبيرة + رقم الركعة -->
+        <div class="rakah-hero">
+          <div id="rakah-posture-icon"></div>
+          <div id="rakah-number" class="rakah-number">١</div>
+        </div>
+
+        <!-- أيقونتا السجدة الكبيرتان -->
+        <div class="sujood-row">
+          <div id="sujood-badge-1" class="sujood-badge">
+            <div id="sujood-svg-1"></div>
+            <div id="sujood-label-1" class="sujood-badge-num">السجدة ١</div>
+          </div>
+          <div id="sujood-badge-2" class="sujood-badge">
+            <div id="sujood-svg-2"></div>
+            <div id="sujood-label-2" class="sujood-badge-num">السجدة ٢</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="prayer-bottom">
+        <button id="sim-sujood-btn" class="sim-btn"
+          onmousedown="onProximityNear()" onmouseup="onProximityFar()"
+          ontouchstart="event.preventDefault();onProximityNear()" ontouchend="event.preventDefault();onProximityFar()">
+          اضغط لمحاكاة السجود (أو Space)
+        </button>
+        <button id="end-finish-btn" class="end-finish-btn" onclick="endPrayer()"></button>
+        <button id="end-hold-btn" class="end-hold-btn"
+          onmousedown="startHoldEnd()" onmouseup="cancelHoldEnd()" onmouseleave="cancelHoldEnd()"
+          ontouchstart="startHoldEnd()" ontouchend="cancelHoldEnd()">
+        </button>
+      </div>
+    </section>
+
+    <!-- شاشة الإعدادات -->
+    <section id="screen-settings" class="screen">
+      <div class="sub-appbar">
+        <button class="icon-btn" onclick="openScreen('screen-home')" aria-label="Back">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+        <div class="sub-title" id="t-settings-title">الإعدادات</div>
+        <div style="width:40px"></div>
+      </div>
+
+      <div class="content-list">
+        <div id="sensor-test-card" class="card-box sensor-test-card"
+          onmousedown="setSensorTest(true)" onmouseup="setSensorTest(false)" onmouseleave="setSensorTest(false)"
+          ontouchstart="setSensorTest(true)" ontouchend="setSensorTest(false)">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#D6DADF" stroke-width="2" style="flex-shrink:0">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="19" r="1" fill="#D6DADF"/>
+          </svg>
+          <div>
+            <div class="setting-title" id="t-sensor-title"></div>
+            <div id="sensor-test-text" class="setting-sub"></div>
+          </div>
+        </div>
+
+        <div class="card-box" style="display:flex;align-items:center;justify-content:space-between">
+          <div class="setting-title" id="t-lang-label">اللغة</div>
+          <div class="seg-group">
+            <button id="seg-ar" class="seg-btn active" onclick="setLanguage('ar')">العربية</button>
+            <button id="seg-en" class="seg-btn" onclick="setLanguage('en')">English</button>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="setting-title" id="t-debounce-title"></div>
+            <div id="debounce-val" style="color:var(--gold-soft);font-weight:700;font-size:14px"></div>
+          </div>
+          <div class="setting-sub" id="t-debounce-sub"></div>
+          <input type="range" id="debounce-slider" min="2" max="6" step="1" value="3" oninput="updateDebounce(this.value)" />
+        </div>
+
+        <div class="card-box">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title" id="t-dim-title"></div>
+              <div class="setting-sub" id="t-dim-sub"></div>
+            </div>
+            <input type="checkbox" class="toggle" id="opt-dim" checked onchange="settings.dimScreen=this.checked" />
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-title" id="t-dnd-opt-title"></div>
+              <div class="setting-sub" id="t-dnd-opt-sub"></div>
+            </div>
+            <input type="checkbox" class="toggle" id="opt-dnd" checked onchange="settings.showDndReminder=this.checked" />
+          </div>
+          <div class="setting-row" id="row-arabic-digits">
+            <div>
+              <div class="setting-title" id="t-arabic-digits"></div>
+            </div>
+            <input type="checkbox" class="toggle" id="opt-arabic" checked onchange="settings.useArabicDigits=this.checked;applyLanguage()" />
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title" id="t-auto-dnd-title"></div>
+              <div class="setting-sub" id="t-auto-dnd-sub"></div>
+            </div>
+            <input type="checkbox" class="toggle" id="opt-auto-dnd" checked onchange="settings.autoDndAndroid=this.checked" />
+          </div>
+          <div class="setting-row" style="cursor:pointer" onclick="openScreen('screen-ios-auto')">
+            <div>
+              <div class="setting-title" id="t-ios-auto-row-title"></div>
+              <div class="setting-sub" id="t-ios-auto-row-sub"></div>
+            </div>
+            <span style="color:var(--text-secondary);font-size:18px">‹</span>
+          </div>
+        </div>
+
+        <div class="card-box" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between" onclick="openScreen('screen-privacy')">
+          <div>
+            <div class="setting-title" id="t-privacy-row-title"></div>
+            <div class="setting-sub" id="t-privacy-row-sub"></div>
+          </div>
+          <span style="color:var(--text-secondary);font-size:18px">‹</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- شاشة الأتمتة التلقائية على آيفون -->
+    <section id="screen-ios-auto" class="screen">
+      <div class="sub-appbar">
+        <button class="icon-btn" onclick="openScreen('screen-settings')" aria-label="Back">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+        <div class="sub-title" id="t-ios-auto-title"></div>
+        <div style="width:40px"></div>
+      </div>
+
+      <div class="content-list" id="ios-auto-cards"></div>
+    </section>
+
+    <!-- شاشة الخصوصية -->
+    <section id="screen-privacy" class="screen">
+      <div class="sub-appbar">
+        <button class="icon-btn" onclick="openScreen('screen-settings')" aria-label="Back">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+        <div class="sub-title" id="t-privacy-title">الخصوصية</div>
+        <div style="width:40px"></div>
+      </div>
+
+      <div class="content-list" id="privacy-cards"></div>
+    </section>
+  </div>
+
+  <div class="preview-hint" id="t-preview-hint"></div>
+
+  <script>
+    const PRAYERS = [
+      {
+        id: 'fajr', icon: '🌅', ar: ['الفجر', 'الفرض وسنة قبلية'], en: ['Fajr', 'Fard & Sunnah Before'],
+        options: [
+          { kind: 'fard', target: 2 },
+          { kind: 'sunnahBefore', target: 2 },
+        ],
+      },
+      {
+        id: 'dhuhr', icon: '☀️', ar: ['الظهر', 'الفرض والسنن القبلية والبعدية'], en: ['Dhuhr', 'Fard, Before & After'],
+        options: [
+          { kind: 'fard', target: 4 },
+          { kind: 'sunnahBefore', target: 2 },
+          { kind: 'sunnahBefore', target: 4 },
+          { kind: 'sunnahAfter', target: 2 },
+        ],
+      },
+      {
+        id: 'asr', icon: '🌤️', ar: ['العصر', 'الفرض وسنة قبلية'], en: ['Asr', 'Fard & Sunnah Before'],
+        options: [
+          { kind: 'fard', target: 4 },
+          { kind: 'sunnahBefore', target: 2 },
+        ],
+      },
+      {
+        id: 'maghrib', icon: '🌇', ar: ['المغرب', 'الفرض وسنة بعدية'], en: ['Maghrib', 'Fard & Sunnah After'],
+        options: [
+          { kind: 'fard', target: 3 },
+          { kind: 'sunnahAfter', target: 2 },
+        ],
+      },
+      {
+        id: 'isha', icon: '🌙', ar: ['العشاء', 'الفرض والبعدية والوتر'], en: ['Isha', 'Fard, After & Witr'],
+        options: [
+          { kind: 'fard', target: 4 },
+          { kind: 'sunnahAfter', target: 2 },
+          { kind: 'witr', target: 1 },
+          { kind: 'witr', target: 3 },
+        ],
+      },
+      {
+        id: 'nafl', icon: '∞', ar: ['نافلة / حر', 'عدّ مفتوح للقيام والسنن'], en: ['Nafl / Free', 'Open counter for Sunnah & Qiyam'],
+        options: [{ kind: 'free', target: null }],
+      },
+    ];
+
+    const KIND_LABELS = {
+      ar: {
+        fard: 'الفرض',
+        sunnahBefore: 'سنة قبلية',
+        sunnahAfter: 'سنة بعدية',
+        witr: 'الوتر',
+        free: 'نافلة / حر',
+      },
+      en: {
+        fard: 'Fard (Obligatory)',
+        sunnahBefore: 'Sunnah Before',
+        sunnahAfter: 'Sunnah After',
+        witr: 'Witr',
+        free: 'Nafl / Free',
+      },
+    };
+
+    const COPY = {
+      ar: {
+        appName: 'خَاشِعُونَ',
+        appSub: 'مُعِينُ المُصَلِّي',
+        langToggle: 'EN',
+        homePrompt: 'اختر الصلاة ثم ضع الهاتف أمامك في موضع السجود',
+        offlineBanner: 'يعمل بالكامل بدون إنترنت، باستخدام مستشعر المكالمات فقط، بدون كاميرا أو حفظ بيانات.',
+        dndTitle: 'تذكير لخشوعٍ أتمّ',
+        dndBody: 'يُنصح بتفعيل وضع «عدم الإزعاج» في هاتفك قبل وضع الهاتف في موضع السجود، حتى لا تقطع المكالمات أو الإشعارات صلاتك.',
+        dndStart: (n) => `بدء صلاة ${n}`,
+        dndHide: 'البدء وعدم إظهار هذا التذكير مجدداً',
+        settings: 'الإعدادات',
+        privacy: 'الخصوصية',
+        langLabel: 'اللغة',
+        sensorTitle: 'فحص مستشعر القرب (المكالمات)',
+        sensorFar: 'اضغط مطوّلاً هنا لتجربة استجابة المستشعر',
+        sensorNear: 'تم رصد الاقتراب بنجاح — المستشعر يعمل',
+        debounceTitle: 'الفاصل الزمني بين السجدتين',
+        debounceSub: 'يمنع احتساب الحركة السريعة كسجدتين متتاليتين.',
+        sec: (n) => `${n} ثوانٍ`,
+        dimTitle: 'إضاءة خافتة في شاشة الصلاة',
+        dimSub: 'لون هادئ مريح للعين في الإضاءة المنخفضة',
+        dndOptTitle: 'تذكير وضع «عدم الإزعاج»',
+        dndOptSub: 'تنبيه لطيف قبل بدء الصلاة',
+        arabicDigits: 'استخدام الأرقام العربية (١، ٢، ٣)',
+        privacyRowTitle: 'الخصوصية وآلية العمل',
+        privacyRowSub: 'بدون إنترنت، بدون كاميرا، بدون تتبع',
+        autoDndTitle: 'صامت تلقائي أثناء الصلاة (أندرويد)',
+        autoDndSub: 'يمنع المكالمات والإشعارات فور البدء ويعيد الوضع تلقائياً عند الانتهاء',
+        iosAutoRowTitle: 'وضع الطيران والصامت التلقائي (آيفون)',
+        iosAutoRowSub: 'تفعيل وإيقاف تلقائي في ٣ خطوات عبر تطبيق الاختصارات',
+        iosAutoTitle: 'الأتمتة التلقائية على آيفون',
+        iosAutoIntro: 'لأن نظام iOS يحمي إعدادات وضع الطيران والصامت، اربط تطبيق «خَاشِعُونَ» بتطبيق الاختصارات (Shortcuts) مرة واحدة ليعمل تلقائياً عند كل صلاة:',
+        iosAutoSteps: [
+          ['١. افتح تطبيق «الاختصارات» (Shortcuts)', 'اختر تبويب «التحكم التلقائي» (Automation) من الأسفل ثم اضغط «+» واختر «التطبيق» (App).'],
+          ['٢. عند فتح تطبيق «خَاشِعُونَ»', 'اختر «خَاشِعُونَ» مع «مفتوح» (Is Opened) و«تشغيل فوري» (Run Immediately)، ثم أضف «تعيين نمط الطيران: تشغيل» أو «عدم الإزعاج».'],
+          ['٣. عند إغلاق تطبيق «خَاشِعُونَ»', 'كرّر نفس الخطوة مع «مغلق» (Is Closed) واجعل الإجراء «إيقاف نمط الطيران» أو «إيقاف عدم الإزعاج» ليعود هاتفك طبيعياً فور انتهاء الصلاة.'],
+        ],
+        simBtn: 'اضغط مطوّلاً لمحاكاة السجود (أو Space)',
+        holdEnd: 'اضغط مطوّلاً للإنهاء',
+        holdingEnd: 'جارٍ الإنهاء...',
+        finishAccepted: 'تقبّل الله • إنهاء الصلاة',
+        sujoodBadge: (i) => `السجدة ${i}`,
+        alertWaiting: (r) => `الركعة ${r} • بانتظار السجدة الأولى`,
+        alertInSujood: (s, r) => `أنت الآن في السجدة ${s} من الركعة ${r}`,
+        alertAfterSujood: (s, r) => `السجدة ${s} من الركعة ${r}`,
+        alertTashahhud: (r) => `التشهد الأخير • أتممت الركعة ${r}`,
+        previewHint: 'معاينة خَاشِعُونَ التفاعلية — اضغط باستمرار على «محاكاة السجود» أو مفتاح Space لتجربة استشعار السجدة والرفع',
+        privacyItems: [
+          ['يعمل بالكامل بدون إنترنت', 'لا يتصل التطبيق بأي خوادم خارجية ولا يحتاج اتصالاً بالإنترنت في أي وقت.'],
+          ['مستشعر المكالمات فقط — بدون كاميرا', 'يعتمد التطبيق فقط على مستشعر القرب المدمج في الهاتف لرصد السجود، دون التقاط أي صور أو أصوات.'],
+          ['لا يجمع أو يشارك أي بيانات', 'لا توجد حسابات، ولا إعلانات، ولا أدوات تتبع. تُحفظ تفضيلاتك محلياً على جهازك فقط.'],
+        ],
+      },
+      en: {
+        appName: "Khashi'oon",
+        appSub: 'Prayer Companion',
+        langToggle: 'عربي',
+        homePrompt: 'Choose a prayer, then place your phone in front of you at sujood position',
+        offlineBanner: 'Works 100% offline using only the call proximity sensor — no camera, no tracking, no data saved.',
+        dndTitle: 'For Deeper Focus',
+        dndBody: 'Enable Do Not Disturb before placing your phone on the prayer mat so calls and notifications do not interrupt your prayer.',
+        dndStart: (n) => `Start ${n} Prayer`,
+        dndHide: 'Start and do not show this again',
+        settings: 'Settings',
+        privacy: 'Privacy',
+        langLabel: 'Language',
+        sensorTitle: 'Test Call Proximity Sensor',
+        sensorFar: 'Press and hold here to test proximity response',
+        sensorNear: 'Proximity detected — Sensor is working',
+        debounceTitle: 'Minimum Time Between Sujoods',
+        debounceSub: 'Prevents quick movement from being counted twice.',
+        sec: (n) => `${n} sec`,
+        dimTitle: 'Dimmed Prayer Display',
+        dimSub: 'Gentle, low-glare appearance in dark rooms',
+        dndOptTitle: 'Do Not Disturb Reminder',
+        dndOptSub: 'Gentle reminder before starting prayer',
+        arabicDigits: 'Use Eastern Arabic Numerals (١، ٢، ٣)',
+        privacyRowTitle: 'Privacy & How It Works',
+        privacyRowSub: 'Offline only, no camera, no tracking',
+        autoDndTitle: 'Auto Silent / DND During Prayer (Android)',
+        autoDndSub: 'Silences calls & alerts on start and restores automatically when finished',
+        iosAutoRowTitle: 'Auto Airplane & DND Setup (iPhone)',
+        iosAutoRowSub: 'Automatic on/off in 3 steps via Apple Shortcuts',
+        iosAutoTitle: 'iPhone Auto Silence',
+        iosAutoIntro: "Because iOS protects Airplane Mode and Focus settings, link Khashi'oon once with Apple’s built-in Shortcuts app so it runs automatically every prayer:",
+        iosAutoSteps: [
+          ['1. Open Apple Shortcuts', 'Tap the "Automation" tab at the bottom, tap "+", then choose "App".'],
+          ["2. When Khashi'oon Is Opened", 'Select "Khashi\'oon", choose "Is Opened" + "Run Immediately", then add "Set Airplane Mode: On" (or "Set Focus: Do Not Disturb").'],
+          ["3. When Khashi'oon Is Closed", 'Repeat once more with "Is Closed" and set the action to "Turn Off" so your iPhone returns to normal right after prayer.'],
+        ],
+        simBtn: 'Hold to Simulate Sujood (or Space)',
+        holdEnd: 'Hold to End Prayer',
+        holdingEnd: 'Ending...',
+        finishAccepted: 'May Allah Accept • Finish',
+        sujoodBadge: (i) => `Sujood ${i}`,
+        alertWaiting: (r) => `Rak'ah ${r} • Ready for Sujood 1`,
+        alertInSujood: (s, r) => `Sujood ${s} of Rak'ah ${r} (Detected)`,
+        alertAfterSujood: (s, r) => `Sujood ${s} of Rak'ah ${r}`,
+        alertTashahhud: (r) => `Final Tashahhud • Rak'ah ${r} Complete`,
+        previewHint: "Khashi'oon Interactive Preview — Hold 'Simulate Sujood' or Spacebar to test proximity detection & rising",
+        privacyItems: [
+          ['100% Offline', 'The app never connects to external servers and requires no internet connection.'],
+          ['Proximity Sensor Only — No Camera', 'Uses only the built-in phone call proximity sensor to detect prostration, with zero camera or microphone access.'],
+          ['No Data Collected or Shared', 'No accounts, no ads, no analytics. Only your simple preferences are stored locally on your device.'],
+        ],
+      },
+    };
+
+    const settings = {
+      lang: 'ar',
+      debounceSeconds: 3,
+      dimScreen: true,
+      showDndReminder: true,
+      useArabicDigits: true,
+    };
+
+    let selectedPrayer = null;
+    let selectedOption = null;
+    let currentRakah = 1;
+    let sujoodInRakah = 0;
+    let totalSujood = 0;
+    let isNearNow = false;
+    let isFinalTashahhud = false;
+    let holdTimer = null;
+
+    function sujoodSvg(size, color, filled) {
+      const cls = filled ? 'luxury-icon active' : 'luxury-icon dimmed';
+      return `<img class="${cls}" src="/assets/images/icon_sujood.jpg" alt="Sujood" style="width:${Math.round(size * 2.1)}px;height:${Math.round(size * 1.35)}px;" />`;
+    }
+
+    function rakahSvg(size, color) {
+      const cls = settings.dimScreen ? 'luxury-icon' : 'luxury-icon active';
+      return `<img class="${cls}" src="/assets/images/icon_qiyam.jpg" alt="Qiyam" style="width:${Math.round(size * 1.35)}px;height:${Math.round(size * 1.45)}px;opacity:${settings.dimScreen ? 0.85 : 1};" />`;
+    }
+
+    function tashahhudSvg(size, color) {
+      return `<img class="luxury-icon active" src="/assets/images/icon_tashahhud.jpg" alt="Tashahhud" style="width:${Math.round(size * 1.45)}px;height:${Math.round(size * 1.45)}px;" />`;
+    }
+
+    function formatNum(n) {
+      const s = String(n);
+      if (settings.lang !== 'ar' || !settings.useArabicDigits) return s;
+      return s.replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+    }
+
+    function t() { return COPY[settings.lang]; }
+
+    function setLanguage(lang) {
+      settings.lang = lang;
+      applyLanguage();
+    }
+
+    function toggleLanguage() {
+      setLanguage(settings.lang === 'ar' ? 'en' : 'ar');
+    }
+
+    function applyLanguage() {
+      const c = t();
+      document.documentElement.lang = settings.lang;
+      document.documentElement.dir = settings.lang === 'ar' ? 'rtl' : 'ltr';
+
+      document.getElementById('t-app-name').textContent = c.appName;
+      document.getElementById('t-app-sub').textContent = c.appSub;
+      document.getElementById('lang-toggle-btn').textContent = c.langToggle;
+      document.getElementById('t-home-prompt').textContent = c.homePrompt;
+      document.getElementById('t-offline-banner').textContent = c.offlineBanner;
+      document.getElementById('t-settings-title').textContent = c.settings;
+      document.getElementById('t-privacy-title').textContent = c.privacy;
+      document.getElementById('t-lang-label').textContent = c.langLabel;
+      document.getElementById('t-sensor-title').textContent = c.sensorTitle;
+      document.getElementById('sensor-test-text').textContent = c.sensorFar;
+      document.getElementById('t-debounce-title').textContent = c.debounceTitle;
+      document.getElementById('t-debounce-sub').textContent = c.debounceSub;
+      document.getElementById('debounce-val').textContent = c.sec(formatNum(settings.debounceSeconds));
+      document.getElementById('t-dim-title').textContent = c.dimTitle;
+      document.getElementById('t-dim-sub').textContent = c.dimSub;
+      document.getElementById('t-dnd-opt-title').textContent = c.dndOptTitle;
+      document.getElementById('t-dnd-opt-sub').textContent = c.dndOptSub;
+      document.getElementById('t-arabic-digits').textContent = c.arabicDigits;
+      document.getElementById('row-arabic-digits').style.display = settings.lang === 'ar' ? 'flex' : 'none';
+      document.getElementById('t-privacy-row-title').textContent = c.privacyRowTitle;
+      document.getElementById('t-privacy-row-sub').textContent = c.privacyRowSub;
+      document.getElementById('t-auto-dnd-title').textContent = c.autoDndTitle;
+      document.getElementById('t-auto-dnd-sub').textContent = c.autoDndSub;
+      document.getElementById('t-ios-auto-row-title').textContent = c.iosAutoRowTitle;
+      document.getElementById('t-ios-auto-row-sub').textContent = c.iosAutoRowSub;
+      document.getElementById('t-ios-auto-title').textContent = c.iosAutoTitle;
+      document.getElementById('ios-auto-cards').innerHTML = `
+        <div class="card-box" style="background:var(--emerald-surface)">
+          <div class="setting-sub" style="line-height:1.65;margin:0">${c.iosAutoIntro}</div>
+        </div>
+        ${c.iosAutoSteps.map(([title, desc]) => `
+          <div class="card-box">
+            <div class="setting-title">${title}</div>
+            <div class="setting-sub" style="margin-top:6px;line-height:1.65">${desc}</div>
+          </div>
+        `).join('')}
+      `;
+      document.getElementById('sim-sujood-btn').textContent = c.simBtn;
+      document.getElementById('end-hold-btn').textContent = c.holdEnd;
+      document.getElementById('end-finish-btn').textContent = c.finishAccepted;
+      document.getElementById('t-preview-hint').textContent = c.previewHint;
+
+      document.getElementById('seg-ar').classList.toggle('active', settings.lang === 'ar');
+      document.getElementById('seg-en').classList.toggle('active', settings.lang === 'en');
+
+      document.getElementById('privacy-cards').innerHTML = c.privacyItems.map(([title, desc]) => `
+        <div class="card-box">
+          <div class="setting-title">${title}</div>
+          <div class="setting-sub" style="margin-top:6px;line-height:1.6">${desc}</div>
+        </div>
+      `).join('');
+
+      renderHome();
+      if (selectedPrayer) renderPrayerState();
+    }
+
+    function openScreen(id) {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function renderHome() {
+      const grid = document.getElementById('prayer-grid');
+      grid.innerHTML = PRAYERS.map(p => {
+        const [name, sub] = p[settings.lang];
+        return `
+          <button class="prayer-card" onclick="selectPrayer('${p.id}')">
+            <div class="prayer-icon">${p.icon}</div>
+            <div>
+              <div class="prayer-name">${name}</div>
+              <div class="prayer-sub">${sub}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function formatRakaatCount(n) {
+      if (n === null) return settings.lang === 'ar' ? 'عدّ مفتوح' : 'Open';
+      if (settings.lang === 'ar') {
+        if (n === 1) return 'ركعة واحدة';
+        if (n === 2) return 'ركعتان';
+        return `${formatNum(n)} ركعات`;
+      }
+      return n === 1 ? "1 Rak'ah" : `${n} Rak'ahs`;
+    }
+
+    function optionHeaderTitle(prayer) {
+      const name = prayer[settings.lang][0];
+      if (settings.lang === 'ar') {
+        return prayer.id === 'nafl' ? 'صلاة نافلة' : `صلاة ${name}`;
+      }
+      return prayer.id === 'nafl' ? 'Nafl Prayer' : `${name} Prayer`;
+    }
+
+    function optionKindShort(opt) {
+      if (opt.kind === 'free') return '';
+      if (settings.lang === 'ar') {
+        if (opt.kind === 'fard') return 'فرض';
+        if (opt.kind === 'sunnahBefore') return 'سنة قبلية';
+        if (opt.kind === 'sunnahAfter') return 'سنة بعدية';
+        if (opt.kind === 'witr') return 'الوتر';
+      } else {
+        if (opt.kind === 'fard') return 'Fard';
+        if (opt.kind === 'sunnahBefore') return 'Sunnah Before';
+        if (opt.kind === 'sunnahAfter') return 'Sunnah After';
+        if (opt.kind === 'witr') return 'Witr';
+      }
+      return '';
+    }
+
+    function selectPrayer(id) {
+      selectedPrayer = PRAYERS.find(p => p.id === id);
+      if (selectedPrayer.options.length === 1) {
+        selectedOption = selectedPrayer.options[0];
+        startPrayer();
+        return;
+      }
+
+      const name = selectedPrayer[settings.lang][0];
+      document.getElementById('options-sheet-icon').textContent = selectedPrayer.icon;
+      document.getElementById('options-sheet-title').textContent =
+        settings.lang === 'ar' ? `اختر نوع صلاة ${name}` : `Choose ${name} Prayer Type`;
+
+      document.getElementById('options-list').innerHTML = selectedPrayer.options.map((opt, idx) => `
+        <button class="option-btn ${opt.kind === 'fard' ? 'fard' : ''}" onclick="chooseOption(${idx})">
+          <span class="option-btn-badge">${opt.kind === 'fard' ? '★' : '✦'}</span>
+          <div>
+            <div class="option-btn-title">${KIND_LABELS[settings.lang][opt.kind]}</div>
+            <div class="option-btn-count">${formatRakaatCount(opt.target)}</div>
+          </div>
+        </button>
+      `).join('');
+
+      document.getElementById('options-dnd-tip').textContent = settings.showDndReminder
+        ? (settings.lang === 'ar' ? 'يُنصح بتفعيل وضع «عدم الإزعاج» قبل البدء' : 'Tip: Enable Do Not Disturb before starting')
+        : '';
+
+      document.getElementById('options-sheet').classList.add('open');
+    }
+
+    function closeOptionsSheet() {
+      document.getElementById('options-sheet').classList.remove('open');
+    }
+
+    function chooseOption(idx) {
+      selectedOption = selectedPrayer.options[idx];
+      closeOptionsSheet();
+      startPrayer();
+    }
+
+    function startPrayer() {
+      currentRakah = 1;
+      sujoodInRakah = 0;
+      totalSujood = 0;
+      isNearNow = false;
+      isFinalTashahhud = false;
+      renderPrayerState();
+      openScreen('screen-prayer');
+    }
+
+    function renderPrayerState() {
+      const c = t();
+      const activeGold = settings.dimScreen ? '#8E7743' : '#D4AF5F';
+      const inactiveColor = '#2A332F';
+      const numColor = settings.dimScreen ? '#9EA8A3' : '#EAECE9';
+
+      const nameEl = document.getElementById('prayer-name-label');
+      nameEl.textContent = optionHeaderTitle(selectedPrayer);
+      nameEl.className = 'prayer-top-title' + (settings.dimScreen ? '' : ' bright');
+
+      const kindEl = document.getElementById('prayer-kind-label');
+      const kindText = optionKindShort(selectedOption);
+      kindEl.textContent = kindText;
+      kindEl.style.display = kindText ? 'block' : 'none';
+
+      const progEl = document.getElementById('prayer-rakah-progress');
+      const rTxt = formatNum(currentRakah);
+      if (isFinalTashahhud) {
+        progEl.textContent = c.alertTashahhud(rTxt);
+        progEl.style.color = '#EEF1F4';
+      } else if (selectedOption.target !== null) {
+        const totTxt = formatNum(selectedOption.target);
+        progEl.textContent = settings.lang === 'ar'
+          ? `الركعة ${rTxt} من ${totTxt}`
+          : `Rak'ah ${rTxt} of ${totTxt}`;
+        progEl.style.color = '';
+      } else {
+        progEl.textContent = settings.lang === 'ar'
+          ? `الركعة ${rTxt}`
+          : `Rak'ah ${rTxt}`;
+        progEl.style.color = '';
+      }
+
+      // أيقونة القيام أو التشهد المتكاملة + الرقم
+      document.getElementById('rakah-posture-icon').innerHTML = isFinalTashahhud
+        ? tashahhudSvg(84, activeGold)
+        : rakahSvg(92, numColor);
+      const numEl = document.getElementById('rakah-number');
+      numEl.textContent = rTxt;
+      numEl.className = 'rakah-number' + (isFinalTashahhud ? ' tashahhud' : (settings.dimScreen ? '' : ' bright'));
+
+      // أيقونتا السجدة الكبيرتان
+      for (const idx of [1, 2]) {
+        const badge = document.getElementById(`sujood-badge-${idx}`);
+        const svgWrap = document.getElementById(`sujood-svg-${idx}`);
+        const label = document.getElementById(`sujood-label-${idx}`);
+        const completed = sujoodInRakah >= idx;
+        const sensing = isNearNow && sujoodInRakah === idx;
+
+        badge.className = 'sujood-badge' + (sensing ? ' sensing' : completed ? ' completed' : '');
+        svgWrap.innerHTML = sujoodSvg(44, completed ? activeGold : inactiveColor, completed);
+        label.textContent = c.sujoodBadge(formatNum(idx));
+      }
+
+      document.getElementById('undo-btn').classList.toggle('visible', totalSujood > 0);
+      document.getElementById('end-finish-btn').style.display = isFinalTashahhud ? 'block' : 'none';
+      document.getElementById('end-hold-btn').style.display = isFinalTashahhud ? 'none' : 'inline-block';
+      document.getElementById('sim-sujood-btn').style.display = isFinalTashahhud ? 'none' : 'inline-block';
+    }
+
+    // محاكاة مستشعر المكالمات: النزول (isNear = true) ثم الرفع (isNear = false)
+    function onProximityNear() {
+      if (isFinalTashahhud || isNearNow) return;
+      isNearNow = true;
+      totalSujood++;
+      sujoodInRakah++;
+      if (navigator.vibrate) navigator.vibrate(35);
+      renderPrayerState();
+    }
+
+    function onProximityFar() {
+      if (!isNearNow) return;
+      isNearNow = false;
+      if (sujoodInRakah >= 2) {
+        if (selectedOption.target !== null && currentRakah >= selectedOption.target) {
+          isFinalTashahhud = true;
+        } else {
+          currentRakah++;
+          sujoodInRakah = 0;
+        }
+      }
+      renderPrayerState();
+    }
+
+    function undoSujood() {
+      if (totalSujood === 0) return;
+      totalSujood--;
+      isNearNow = false;
+      if (isFinalTashahhud) {
+        isFinalTashahhud = false;
+        sujoodInRakah = 1;
+      } else if (sujoodInRakah > 0) {
+        sujoodInRakah--;
+      } else if (currentRakah > 1) {
+        currentRakah--;
+        sujoodInRakah = 1;
+      }
+      renderPrayerState();
+    }
+
+    function startHoldEnd() {
+      document.getElementById('end-hold-btn').textContent = t().holdingEnd;
+      holdTimer = setTimeout(() => endPrayer(), 650);
+    }
+
+    function cancelHoldEnd() {
+      clearTimeout(holdTimer);
+      document.getElementById('end-hold-btn').textContent = t().holdEnd;
+    }
+
+    function endPrayer() {
+      clearTimeout(holdTimer);
+      openScreen('screen-home');
+    }
+
+    function setSensorTest(near) {
+      const card = document.getElementById('sensor-test-card');
+      const txt = document.getElementById('sensor-test-text');
+      card.classList.toggle('near', near);
+      txt.textContent = near ? t().sensorNear : t().sensorFar;
+      txt.style.color = near ? 'var(--gold-soft)' : 'var(--text-secondary)';
+    }
+
+    function updateDebounce(val) {
+      settings.debounceSeconds = Number(val);
+      document.getElementById('debounce-val').textContent = t().sec(formatNum(settings.debounceSeconds));
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !e.repeat && document.getElementById('screen-prayer').classList.contains('active')) {
+        e.preventDefault();
+        onProximityNear();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space' && document.getElementById('screen-prayer').classList.contains('active')) {
+        e.preventDefault();
+        onProximityFar();
+      }
+    });
+
+    applyLanguage();
+  </script>
+</body>
+</html>

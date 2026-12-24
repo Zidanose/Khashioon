@@ -1,0 +1,106 @@
+name: Build Khashi'oon (iOS IPA & Android APK/AAB)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-ios-ipa:
+    name: Build iOS (.ipa)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate iOS platform boilerplate while keeping custom Info.plist
+        run: |
+          cp ios/Runner/Info.plist /tmp/custom_Info.plist
+          flutter create . --org com.khashioon --project-name fathakkir --platforms=ios
+          cp /tmp/custom_Info.plist ios/Runner/Info.plist
+
+      - name: Install dependencies & generate official app icons
+        run: |
+          flutter pub get
+          dart run flutter_launcher_icons
+
+      - name: Run unit tests
+        run: flutter test
+
+      - name: Build unsigned iOS release app
+        run: flutter build ios --release --no-codesign
+
+      - name: Package Khashioon-iOS-Unsigned.ipa
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -r build/ios/iphoneos/Runner.app build/ipa/Payload/Runner.app
+          cd build/ipa
+          zip -r -9 Khashioon-iOS-Unsigned.ipa Payload
+          ls -lh Khashioon-iOS-Unsigned.ipa
+
+      - name: Upload iOS IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Khashioon-iOS-IPA
+          path: build/ipa/Khashioon-iOS-Unsigned.ipa
+          retention-days: 30
+
+  build-android:
+    name: Build Android (APK & AAB)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android platform boilerplate while keeping custom Manifest & DND MainActivity
+        run: |
+          cp android/app/src/main/AndroidManifest.xml /tmp/custom_AndroidManifest.xml
+          cp android/app/src/main/kotlin/com/fathakkir/fathakkir/MainActivity.kt /tmp/custom_MainActivity.kt
+          flutter create . --org com.fathakkir --project-name fathakkir --platforms=android
+          cp /tmp/custom_AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          mkdir -p android/app/src/main/kotlin/com/fathakkir/fathakkir
+          cp /tmp/custom_MainActivity.kt android/app/src/main/kotlin/com/fathakkir/fathakkir/MainActivity.kt
+
+      - name: Install dependencies & generate official app icons
+        run: |
+          flutter pub get
+          dart run flutter_launcher_icons
+
+      - name: Build Android APK & Google Play AAB
+        run: |
+          flutter build apk --release
+          flutter build appbundle --release
+          cp build/app/outputs/flutter-apk/app-release.apk build/Khashioon-Android.apk
+          cp build/app/outputs/bundle/release/app-release.aab build/Khashioon-GooglePlay.aab
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Khashioon-Android-APK
+          path: build/Khashioon-Android.apk
+          retention-days: 30
+
+      - name: Upload Google Play AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Khashioon-GooglePlay-AAB
+          path: build/Khashioon-GooglePlay.aab
+          retention-days: 30
