@@ -87,19 +87,21 @@ jobs:
       - name: Generate clean Android project & restore custom Manifest & DND MainActivity
         run: |
           cp android/app/src/main/AndroidManifest.xml /tmp/custom_AndroidManifest.xml
-          cp android/app/src/main/kotlin/com/fathakkir/fathakkir/MainActivity.kt /tmp/custom_MainActivity.kt
+          cp android/app/src/main/kotlin/com/khashioon/app/MainActivity.kt /tmp/custom_MainActivity.kt
           rm -rf android ios
-          flutter create . --org com.fathakkir --project-name fathakkir --platforms=android,ios
+          flutter create . --org com.khashioon --project-name fathakkir --platforms=android,ios
           rm -f test/widget_test.dart
           cp /tmp/custom_AndroidManifest.xml android/app/src/main/AndroidManifest.xml
-          mkdir -p android/app/src/main/kotlin/com/fathakkir/fathakkir
-          cp /tmp/custom_MainActivity.kt android/app/src/main/kotlin/com/fathakkir/fathakkir/MainActivity.kt
+          rm -rf android/app/src/main/kotlin
+          mkdir -p android/app/src/main/kotlin/com/khashioon/app
+          cp /tmp/custom_MainActivity.kt android/app/src/main/kotlin/com/khashioon/app/MainActivity.kt
           python3 -c "
           import os, re
           for fname in ['android/app/build.gradle.kts', 'android/app/build.gradle']:
               if not os.path.exists(fname):
                   continue
               s = open(fname).read()
+              s = s.replace('com.khashioon.fathakkir', 'com.khashioon.app')
               if fname.endswith('.kts'):
                   imports = 'import java.util.Properties\nimport java.io.FileInputStream\n\n'
                   props_loader = '''val keystoreProperties = Properties()

@@ -1,4 +1,4 @@
-package com.fathakkir.fathakkir
+package com.khashioon.app
 
 import android.app.NotificationManager
 import android.content.Context
