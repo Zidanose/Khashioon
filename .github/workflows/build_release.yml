@@ -95,14 +95,95 @@ jobs:
           mkdir -p android/app/src/main/kotlin/com/fathakkir/fathakkir
           cp /tmp/custom_MainActivity.kt android/app/src/main/kotlin/com/fathakkir/fathakkir/MainActivity.kt
           python3 -c "
-          import os
+          import os, re
           for fname in ['android/app/build.gradle.kts', 'android/app/build.gradle']:
-              if os.path.exists(fname):
-                  s = open(fname).read()
-                  block = '\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n' if fname.endswith('.kts') else '\n    lintOptions {\n        checkReleaseBuilds false\n        abortOnError false\n    }\n'
-                  s = s.replace('android {', 'android {' + block, 1)
-                  open(fname, 'w').write(s)
+              if not os.path.exists(fname):
+                  continue
+              s = open(fname).read()
+              if fname.endswith('.kts'):
+                  imports = 'import java.util.Properties\nimport java.io.FileInputStream\n\n'
+                  props_loader = '''val keystoreProperties = Properties()
+          val keystorePropertiesFile = rootProject.file(\"key.properties\")
+          if (keystorePropertiesFile.exists()) {
+              keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+          }
+
+          android {'''
+                  signing_block = '''
+              lint {
+                  checkReleaseBuilds = false
+                  abortOnError = false
+              }
+              signingConfigs {
+                  if (keystorePropertiesFile.exists()) {
+                      create(\"release\") {
+                          keyAlias = keystoreProperties.getProperty(\"keyAlias\")
+                          keyPassword = keystoreProperties.getProperty(\"keyPassword\")
+                          storeFile = file(keystoreProperties.getProperty(\"storeFile\"))
+                          storePassword = keystoreProperties.getProperty(\"storePassword\")
+                      }
+                  }
+              }
+          '''
+                  s = imports + s
+                  s = s.replace('android {', props_loader + signing_block, 1)
+                  s = s.replace(
+                      'signingConfig = signingConfigs.getByName(\"debug\")',
+                      'signingConfig = if (keystorePropertiesFile.exists()) signingConfigs.getByName(\"release\") else signingConfigs.getByName(\"debug\")'
+                  )
+              else:
+                  props_loader = '''def keystoreProperties = new Properties()
+          def keystorePropertiesFile = rootProject.file('key.properties')
+          if (keystorePropertiesFile.exists()) {
+              keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+          }
+
+          android {'''
+                  signing_block = '''
+              lintOptions {
+                  checkReleaseBuilds false
+                  abortOnError false
+              }
+              signingConfigs {
+                  if (keystorePropertiesFile.exists()) {
+                      release {
+                          keyAlias keystoreProperties['keyAlias']
+                          keyPassword keystoreProperties['keyPassword']
+                          storeFile file(keystoreProperties['storeFile'])
+                          storePassword keystoreProperties['storePassword']
+                      }
+                  }
+              }
+          '''
+                  s = s.replace('android {', props_loader + signing_block, 1)
+                  s = re.sub(
+                      r'signingConfig\s*=?\s*signingConfigs\.debug',
+                      'signingConfig keystorePropertiesFile.exists() ? signingConfigs.release : signingConfigs.debug',
+                      s
+                  )
+              open(fname, 'w').write(s)
           "
+
+      - name: Configure Android release signing (from GitHub Secrets)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | tr -d '\n\r ' | base64 --decode > android/app/upload-keystore.jks
+            keytool -list -keystore android/app/upload-keystore.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null
+            cat <<EOF > android/key.properties
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=${ANDROID_KEY_ALIAS:-upload}
+          storeFile=upload-keystore.jks
+          EOF
+            echo "Release signing configured successfully."
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 secret not set — building with debug signing (Google Play will reject debug-signed AAB)."
+          fi
 
       - name: Crop full-bleed borderless app icon (1024x1024)
         run: |
