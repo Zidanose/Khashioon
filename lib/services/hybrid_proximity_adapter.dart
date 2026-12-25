@@ -9,7 +9,7 @@ import 'proximity_adapter.dart';
 /// - يُصدر `true` إذا رصد أيٌّ من المستشعرين اقتراباً، ولا يُصدر `false` إلا بعد ابتعاد كليهما.
 class HybridProximityAdapter implements ProximityAdapter {
   HybridProximityAdapter({
-    int sensitivity = 2,
+    int sensitivity = 3,
   })  : _hardware = const HardwareProximityAdapter(),
         _camera = CameraProximityAdapter(sensitivity: sensitivity) {
     _hwSub = _hardware.isNearStream.listen((near) {

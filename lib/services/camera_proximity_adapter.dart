@@ -9,13 +9,12 @@ import 'proximity_adapter.dart';
 /// الظل فيُصدر `true` فوراً، وعند الرفع يعود السطوع فيُصدر `false`.
 class CameraProximityAdapter implements ProximityAdapter {
   CameraProximityAdapter({
-    this.sensitivity = 2,
+    this.sensitivity = 3,
   }) {
     _init();
   }
 
-  /// مستوى الحساسية / مسافة الاستشعار:
-  /// 1 = قريب (~15 سم)، 2 = متوسط (~25 سم)، 3 = بعيد (~35–45 سم).
+  /// مستوى الحساسية المثبّت في الخلفية على مسافة ~40 سم (3 = بعيد).
   final int sensitivity;
 
   final StreamController<bool> _controller = StreamController<bool>.broadcast();
@@ -32,12 +31,12 @@ class CameraProximityAdapter implements ProximityAdapter {
   double get _triggerRatio {
     switch (sensitivity) {
       case 1:
-        return 0.56; // قريب: يحتاج انخفاض 44% في الإضاءة
-      case 3:
-        return 0.82; // بعيد: يستجيب عند انخفاض 18% في الإضاءة
+        return 0.56;
       case 2:
+        return 0.70;
+      case 3:
       default:
-        return 0.70; // متوسط: يستجيب عند انخفاض 30% في الإضاءة
+        return 0.84; // ~40 سم: استجابة فورية وحساسة جداً من مسافة مريحة
     }
   }
 
@@ -45,11 +44,11 @@ class CameraProximityAdapter implements ProximityAdapter {
     switch (sensitivity) {
       case 1:
         return 0.72;
-      case 3:
-        return 0.90;
       case 2:
-      default:
         return 0.82;
+      case 3:
+      default:
+        return 0.91;
     }
   }
 
@@ -86,7 +85,7 @@ class CameraProximityAdapter implements ProximityAdapter {
     if (_disposed || _controller.isClosed) return;
 
     final now = DateTime.now();
-    if (now.difference(_lastSampleTime).inMilliseconds < 110) return;
+    if (now.difference(_lastSampleTime).inMilliseconds < 50) return;
     _lastSampleTime = now;
 
     final luma = _computeAverageLuma(image);

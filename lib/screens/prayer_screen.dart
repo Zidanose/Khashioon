@@ -62,15 +62,19 @@ class _PrayerScreenState extends State<PrayerScreen> {
       targetRakaat: widget.option.targetRakaat,
       proximityAdapter: adapter,
       debounceDuration: Duration(seconds: widget.settings.debounceSeconds),
-      minSujoodHold: Duration(milliseconds: widget.settings.minSujoodHoldMs),
+      minSujoodHold: Duration.zero,
       onSujoodDetected: (_, __) {
         if (widget.settings.hapticFeedback) {
-          HapticFeedback.lightImpact();
+          HapticFeedback.heavyImpact();
         }
       },
       onRakahCompleted: () {
         if (widget.settings.hapticFeedback) {
-          HapticFeedback.mediumImpact();
+          HapticFeedback.heavyImpact();
+          Future<void>.delayed(
+            const Duration(milliseconds: 120),
+            HapticFeedback.vibrate,
+          );
         }
       },
     )..start();

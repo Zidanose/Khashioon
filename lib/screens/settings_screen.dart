@@ -156,58 +156,6 @@ class _SettingsScreenState extends State<SettingsScreen>
 
               const SizedBox(height: 16),
 
-              // مسافة الاستشعار (يعمل الاستشعار عن بُعد ومستشعر المكالمات معاً تلقائياً)
-              _SectionCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          strings.sensitivityTitle,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        Text(
-                          strings.sensitivityLabel(s.distanceSensitivity),
-                          style: const TextStyle(
-                            fontSize: 13.5,
-                            color: AppColors.goldSoft,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      strings.sensorModeCameraHint,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    Slider(
-                      value: s.distanceSensitivity.toDouble(),
-                      min: 1,
-                      max: 3,
-                      divisions: 2,
-                      onChanged: (val) async {
-                        await widget.settingsController.update(
-                          s.copyWith(distanceSensitivity: val.round()),
-                        );
-                        _bindLiveSensorTest();
-                      },
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 14),
-
               // اختيار اللغة (العربية / English)
               _SectionCard(
                 child: Row(

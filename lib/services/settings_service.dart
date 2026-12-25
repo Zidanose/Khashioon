@@ -6,9 +6,9 @@ class AppSettings {
   const AppSettings({
     this.languageCode = 'ar',
     this.sensorMode = 'camera',
-    this.distanceSensitivity = 2,
+    this.distanceSensitivity = 3,
     this.debounceSeconds = 3,
-    this.minSujoodHoldMs = 200,
+    this.minSujoodHoldMs = 0,
     this.hapticFeedback = true,
     this.showDndReminder = true,
     this.autoDndAndroid = true,
@@ -100,9 +100,9 @@ class SettingsController extends ChangeNotifier {
     _settings = AppSettings(
       languageCode: prefs.getString(_kLang) ?? 'ar',
       sensorMode: prefs.getString(_kSensorMode) ?? 'camera',
-      distanceSensitivity: prefs.getInt(_kSensitivity) ?? 2,
+      distanceSensitivity: 3, // مثبّت في الخلفية على مسافة ~40 سم
       debounceSeconds: prefs.getInt(_kDebounce) ?? 3,
-      minSujoodHoldMs: prefs.getInt(_kHoldMs) ?? 200,
+      minSujoodHoldMs: 0, // استجابة فورية بدون تأخير قراءة أثناء السجود
       hapticFeedback: prefs.getBool(_kHaptic) ?? true,
       showDndReminder: prefs.getBool(_kDnd) ?? true,
       autoDndAndroid: prefs.getBool(_kAutoDnd) ?? true,
