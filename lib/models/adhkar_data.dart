@@ -107,7 +107,7 @@ const DhikrItem _kNas = DhikrItem(
       'Say, I seek refuge in the Lord of mankind, the Sovereign of mankind, the God of mankind...',
 );
 
-const List<DhikrItem> kAfterPrayerAdhkar = [
+final List<DhikrItem> kAfterPrayerAdhkar = [
   DhikrItem(
     id: 'ap_istighfar',
     count: 3,
