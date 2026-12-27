@@ -104,7 +104,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     final showBasmala = _surah != 1 && _surah != 9;
 
     return Scaffold(
-      backgroundColor: AppColors.trueBlack,
+      backgroundColor: AppColors.emeraldDeep,
       appBar: AppBar(
         title: Text(
           isArabic

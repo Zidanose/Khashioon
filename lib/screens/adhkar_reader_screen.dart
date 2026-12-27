@@ -261,7 +261,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     final useArDigits = isArabic && settings.useArabicDigits;
 
     return Scaffold(
-      backgroundColor: AppColors.trueBlack,
+      backgroundColor: AppColors.emeraldDeep,
       appBar: AppBar(
         title: Text(_categoryTitle(strings)),
         actions: [

@@ -104,7 +104,7 @@ class _TasbeehScreenState extends State<TasbeehScreen> {
     final progress = _target > 0 ? (_count / _target).clamp(0.0, 1.0) : 0.0;
 
     return Scaffold(
-      backgroundColor: AppColors.trueBlack,
+      backgroundColor: AppColors.emeraldDeep,
       appBar: AppBar(
         title: Text(strings.tasbeehTitle),
         actions: [

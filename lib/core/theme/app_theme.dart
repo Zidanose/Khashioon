@@ -1,30 +1,29 @@
 import 'package:flutter/material.dart';
 
 /// الهوية البصرية لتطبيق «خَاشِعُونَ — Khashi'oon»
-/// مستلهمة من الشعار: أسود أوبسيديان مطفي مع فضي بلاتيني مصقول، وأسود خالص لشاشة الصلاة.
+/// أخضر زمردي هادئ مع ذهبي دافئ لجميع الشاشات، وأسود خالص (OLED True Black) لشاشة الصلاة فقط.
 class AppColors {
   AppColors._();
 
-  // نحافظ على نفس أسماء الثوابت للتوافق السلس مع جميع الشاشات، مع ألوان الأسود والفضي البلاتيني
-  static const Color emeraldDeep = Color(0xFF0C0D0E);     // Obsidian Matte Background
-  static const Color emeraldSurface = Color(0xFF141618);  // Charcoal Surface
-  static const Color emeraldCard = Color(0xFF1B1E21);     // Elevated Slate Card
-  static const Color emeraldBorder = Color(0xFF2C3136);   // Brushed Gunmetal Border
+  static const Color emeraldDeep = Color(0xFF071A14);     // Deep Islamic Emerald Background
+  static const Color emeraldSurface = Color(0xFF0D261E);  // Emerald Surface
+  static const Color emeraldCard = Color(0xFF133328);     // Elevated Emerald Card
+  static const Color emeraldBorder = Color(0xFF1F4B3C);   // Refined Emerald Border
 
-  static const Color gold = Color(0xFFD6DADF);            // Brushed Platinum Silver
-  static const Color goldSoft = Color(0xFFEEF1F4);        // Bright Silver Highlight
-  static const Color goldDim = Color(0xFF8C939B);         // Muted Titanium Silver
+  static const Color gold = Color(0xFFD4AF37);            // Warm Classic Gold
+  static const Color goldSoft = Color(0xFFEBD27E);        // Soft Champagne Gold
+  static const Color goldDim = Color(0xFF9C8240);         // Muted Antique Gold
 
-  static const Color trueBlack = Color(0xFF000000);       // OLED True Black
-  static const Color textPrimary = Color(0xFFF3F5F7);
-  static const Color textSecondary = Color(0xFF9EA5AD);
-  static const Color textMuted = Color(0xFF636A72);
+  static const Color trueBlack = Color(0xFF000000);       // OLED True Black (شاشة الصلاة فقط)
+  static const Color textPrimary = Color(0xFFF4F7F5);
+  static const Color textSecondary = Color(0xFFA6BCB3);
+  static const Color textMuted = Color(0xFF6B857A);
 
-  // ألوان شاشة الصلاة الهادئة (للحفاظ على الخشوع وراحة العين)
-  static const Color prayerNumberBright = Color(0xFFEDF0F3);
-  static const Color prayerNumberDim = Color(0xFF9CA3AB);
-  static const Color sujoodActive = Color(0xFFD6DADF);
-  static const Color sujoodInactive = Color(0xFF282C30);
+  // ألوان شاشة الصلاة السوداء الخالصة (للحفاظ على الخشوع وراحة العين)
+  static const Color prayerNumberBright = Color(0xFFF3E7C0);
+  static const Color prayerNumberDim = Color(0xFF9C8B5C);
+  static const Color sujoodActive = Color(0xFFD4AF37);
+  static const Color sujoodInactive = Color(0xFF1E2925);
 }
 
 class AppTheme {
@@ -73,7 +72,7 @@ class AppTheme {
         activeTrackColor: AppColors.gold,
         inactiveTrackColor: AppColors.emeraldBorder,
         thumbColor: AppColors.goldSoft,
-        overlayColor: Color(0x29D6DADF),
+        overlayColor: Color(0x29D4AF37),
       ),
     );
   }

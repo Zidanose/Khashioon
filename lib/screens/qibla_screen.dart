@@ -76,7 +76,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
         final qiblaRounded = qiblaDeg.round();
 
         return Scaffold(
-          backgroundColor: AppColors.trueBlack,
+          backgroundColor: AppColors.emeraldDeep,
           body: SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
