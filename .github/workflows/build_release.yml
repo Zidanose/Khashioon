@@ -92,6 +92,8 @@ jobs:
           flutter create . --org com.khashioon --project-name fathakkir --platforms=android,ios
           rm -f test/widget_test.dart
           cp /tmp/custom_AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          mkdir -p android/app/src/main/res/raw
+          cp assets/audio/*.mp3 android/app/src/main/res/raw/
           rm -rf android/app/src/main/kotlin
           mkdir -p android/app/src/main/kotlin/com/khashioon/app
           cp /tmp/custom_MainActivity.kt android/app/src/main/kotlin/com/khashioon/app/MainActivity.kt

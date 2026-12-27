@@ -1,6 +1,7 @@
 import 'package:fathakkir/models/adhkar_data.dart';
 import 'package:fathakkir/services/prayer_times_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quran/quran.dart' as quran;
 
 void main() {
   group('Adhkar data & spoken count intros', () {
@@ -49,6 +50,15 @@ void main() {
       }
       // Cairo Qibla is roughly southeast (~136 degrees)
       expect(controller.qiblaDirection, inInclusiveRange(130, 142));
+      expect(kAdhanVoices.length, greaterThanOrEqualTo(3));
+      expect(controller.selectedVoice.id, 'adhan_haram');
+    });
+
+    test('bundled offline Quran contains all 114 surahs', () {
+      expect(quran.totalSurahCount, 114);
+      expect(quran.getVerseCount(1), 7);
+      expect(quran.getSurahNameArabic(1), isNotEmpty);
+      expect(quran.getVerse(1, 1), isNotEmpty);
     });
   });
 }

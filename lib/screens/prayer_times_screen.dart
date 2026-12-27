@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 
 import '../core/l10n/app_strings.dart';
@@ -25,6 +26,8 @@ class PrayerTimesScreen extends StatefulWidget {
 class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   Timer? _ticker;
   DateTime _now = DateTime.now();
+  final AudioPlayer _previewPlayer = AudioPlayer();
+  String? _playingVoiceId;
 
   @override
   void initState() {
@@ -32,12 +35,137 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() => _now = DateTime.now());
     });
+    _previewPlayer.onPlayerComplete.listen((_) {
+      if (mounted) setState(() => _playingVoiceId = null);
+    });
   }
 
   @override
   void dispose() {
     _ticker?.cancel();
+    _previewPlayer.dispose();
     super.dispose();
+  }
+
+  Future<void> _togglePreviewVoice(AdhanVoiceOption voice) async {
+    if (voice.assetPath == null) return;
+    if (_playingVoiceId == voice.id) {
+      await _previewPlayer.stop();
+      if (mounted) setState(() => _playingVoiceId = null);
+      return;
+    }
+    try {
+      await _previewPlayer.stop();
+      await _previewPlayer.play(AssetSource(voice.assetPath!));
+      if (mounted) setState(() => _playingVoiceId = voice.id);
+    } catch (_) {
+      if (mounted) setState(() => _playingVoiceId = null);
+    }
+  }
+
+  Future<void> _showVoicePicker(AppStrings strings) async {
+    final isArabic = strings.isArabic;
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.emeraldSurface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.emeraldBorder,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        const Icon(Icons.volume_up_rounded, color: AppColors.gold),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            strings.adhanVoiceTitle,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    ...kAdhanVoices.map((voice) {
+                      final selected = widget.prayerTimesController.voiceId == voice.id;
+                      final playing = _playingVoiceId == voice.id;
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        decoration: BoxDecoration(
+                          color: selected ? AppColors.emeraldCard : AppColors.emeraldDeep,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: selected ? AppColors.goldSoft : AppColors.emeraldBorder,
+                          ),
+                        ),
+                        child: ListTile(
+                          title: Text(
+                            isArabic ? voice.nameAr : voice.nameEn,
+                            style: TextStyle(
+                              color: selected ? AppColors.goldSoft : AppColors.textPrimary,
+                              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                              fontSize: 15,
+                            ),
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (voice.assetPath != null)
+                                IconButton(
+                                  tooltip: strings.previewVoiceTooltip,
+                                  onPressed: () async {
+                                    await _togglePreviewVoice(voice);
+                                    setSheetState(() {});
+                                  },
+                                  icon: Icon(
+                                    playing
+                                        ? Icons.stop_circle_outlined
+                                        : Icons.play_circle_outline_rounded,
+                                    color: AppColors.gold,
+                                  ),
+                                ),
+                              if (selected)
+                                const Icon(Icons.check_rounded, color: AppColors.goldSoft),
+                            ],
+                          ),
+                          onTap: () async {
+                            await widget.prayerTimesController.setAdhanVoice(voice.id);
+                            await _reschedule(isArabic);
+                            setSheetState(() {});
+                          },
+                        ),
+                      );
+                    }),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+    await _previewPlayer.stop();
+    if (mounted) setState(() => _playingVoiceId = null);
   }
 
   Future<void> _reschedule(bool isArabic) async {
@@ -451,6 +579,40 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                         style: const TextStyle(
                           fontSize: 14,
                           color: AppColors.goldDim,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () => _showVoicePicker(strings),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: AppColors.emeraldCard,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: AppColors.emeraldBorder),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.volume_up_rounded, size: 19, color: AppColors.gold),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  '${strings.adhanVoiceTitle}: ${isArabic ? ptc.selectedVoice.nameAr : ptc.selectedVoice.nameEn}',
+                                  style: const TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                              ),
+                              const Icon(
+                                Icons.chevron_right_rounded,
+                                size: 20,
+                                color: AppColors.textSecondary,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],

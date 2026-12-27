@@ -478,4 +478,23 @@ class AppStrings {
   String get tapAnywhereToCount =>
       isArabic ? 'المس أي مكان في الشاشة للتسبيح' : 'Tap anywhere on screen to count';
   String get dailyTasbeehLabel => isArabic ? 'مجموع اليوم' : 'Today\'s Total';
+
+  // أصوات المؤذن والمصحف الشريف (v2.1)
+  String get tabQuran => isArabic ? 'المصحف' : 'Quran';
+  String get quranTitle => isArabic ? 'المصحف الشريف' : 'Holy Quran';
+  String get continueReadingLabel =>
+      isArabic ? 'متابعة القراءة' : 'Continue Reading';
+  String get searchSurahHint =>
+      isArabic ? 'ابحث باسم السورة أو رقمها...' : 'Search by surah name or number...';
+  String get toggleQuranViewTooltip =>
+      isArabic ? 'تبديل بين المصحف المتصل وآية بآية' : 'Toggle Mushaf / Verse-by-Verse view';
+  String get prevSurahLabel => isArabic ? 'السابقة' : 'Previous';
+  String get nextSurahLabel => isArabic ? 'التالية' : 'Next';
+  String bookmarkSavedMessage(int verse, {required bool useArabicDigits}) {
+    final v = formatArabicNumber(verse, useArabicDigits: isArabic && useArabicDigits);
+    return isArabic ? 'تم حفظ علامة الوقف عند الآية $v' : 'Bookmark saved at Ayah $v';
+  }
+
+  String get adhanVoiceTitle => isArabic ? 'صوت المؤذن' : 'Adhan Voice';
+  String get previewVoiceTooltip => isArabic ? 'سماع الصوت' : 'Preview voice';
 }

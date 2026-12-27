@@ -8,6 +8,7 @@ import 'adhkar_hub_screen.dart';
 import 'home_screen.dart';
 import 'prayer_times_screen.dart';
 import 'qibla_screen.dart';
+import 'quran_screen.dart';
 
 /// الواجهة الرئيسية للتطبيق بشريط تنقل سفلي هادئ ونظيف من 4 تبويبات فقط.
 class MainShellScreen extends StatefulWidget {
@@ -41,6 +42,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
             settingsController: widget.settingsController,
             prayerTimesController: widget.prayerTimesController,
           ),
+          QuranScreen(settingsController: widget.settingsController),
           QiblaScreen(
             settingsController: widget.settingsController,
             prayerTimesController: widget.prayerTimesController,
@@ -72,6 +74,11 @@ class _MainShellScreenState extends State<MainShellScreen> {
               icon: const Icon(Icons.schedule_outlined, color: AppColors.textMuted),
               selectedIcon: const Icon(Icons.schedule_rounded, color: AppColors.goldSoft),
               label: strings.tabPrayerTimes,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.auto_stories_outlined, color: AppColors.textMuted),
+              selectedIcon: const Icon(Icons.auto_stories_rounded, color: AppColors.goldSoft),
+              label: strings.tabQuran,
             ),
             NavigationDestination(
               icon: const Icon(Icons.explore_outlined, color: AppColors.textMuted),

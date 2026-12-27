@@ -72,6 +72,53 @@ class NextPrayerInfo {
   final Duration remaining;
 }
 
+class AdhanVoiceOption {
+  const AdhanVoiceOption({
+    required this.id,
+    required this.nameAr,
+    required this.nameEn,
+    required this.assetPath,
+    required this.rawResourceName,
+  });
+
+  final String id;
+  final String nameAr;
+  final String nameEn;
+  final String? assetPath;
+  final String? rawResourceName;
+}
+
+const List<AdhanVoiceOption> kAdhanVoices = [
+  AdhanVoiceOption(
+    id: 'adhan_haram',
+    nameAr: 'أذان الحرم (صوت شجي)',
+    nameEn: 'Haram Adhan (Melodic)',
+    assetPath: 'audio/adhan_haram.mp3',
+    rawResourceName: 'adhan_haram',
+  ),
+  AdhanVoiceOption(
+    id: 'adhan_classic',
+    nameAr: 'أذان تقليدي واضح',
+    nameEn: 'Classic Full Adhan',
+    assetPath: 'audio/adhan_classic.mp3',
+    rawResourceName: 'adhan_classic',
+  ),
+  AdhanVoiceOption(
+    id: 'adhan_calm',
+    nameAr: 'أذان مختصر هادئ',
+    nameEn: 'Short Calm Adhan',
+    assetPath: 'audio/adhan_calm.mp3',
+    rawResourceName: 'adhan_calm',
+  ),
+  AdhanVoiceOption(
+    id: 'default_tone',
+    nameAr: 'نغمة إشعار هادئة فقط',
+    nameEn: 'Gentle Notification Only',
+    assetPath: null,
+    rawResourceName: null,
+  ),
+];
+
 class PrayerTimesController extends ChangeNotifier {
   static const _kLat = 'pt_lat';
   static const _kLng = 'pt_lng';
@@ -79,6 +126,7 @@ class PrayerTimesController extends ChangeNotifier {
   static const _kCityEn = 'pt_city_en';
   static const _kMethod = 'pt_method';
   static const _kUsingGps = 'pt_using_gps';
+  static const _kVoice = 'pt_adhan_voice';
   static const _kAlertPrefix = 'pt_alert_';
 
   double _lat = 30.0444;
@@ -86,6 +134,7 @@ class PrayerTimesController extends ChangeNotifier {
   String _cityAr = 'القاهرة';
   String _cityEn = 'Cairo';
   String _methodKey = 'egyptian';
+  String _voiceId = 'adhan_haram';
   bool _usingGps = false;
   bool _locating = false;
   String? _locationError;
@@ -101,9 +150,15 @@ class PrayerTimesController extends ChangeNotifier {
   double get lat => _lat;
   double get lng => _lng;
   String get methodKey => _methodKey;
+  String get voiceId => _voiceId;
   bool get usingGps => _usingGps;
   bool get locating => _locating;
   String? get locationError => _locationError;
+
+  AdhanVoiceOption get selectedVoice => kAdhanVoices.firstWhere(
+        (v) => v.id == _voiceId,
+        orElse: () => kAdhanVoices.first,
+      );
 
   String cityName(bool isArabic) => isArabic ? _cityAr : _cityEn;
 
@@ -118,10 +173,17 @@ class PrayerTimesController extends ChangeNotifier {
     _cityAr = prefs.getString(_kCityAr) ?? 'القاهرة';
     _cityEn = prefs.getString(_kCityEn) ?? 'Cairo';
     _methodKey = prefs.getString(_kMethod) ?? 'egyptian';
+    _voiceId = prefs.getString(_kVoice) ?? 'adhan_haram';
     _usingGps = prefs.getBool(_kUsingGps) ?? false;
     for (final key in _alertsEnabled.keys) {
       _alertsEnabled[key] = prefs.getBool('$_kAlertPrefix$key') ?? true;
     }
+    notifyListeners();
+  }
+
+  Future<void> setAdhanVoice(String voiceId) async {
+    _voiceId = voiceId;
+    await _save();
     notifyListeners();
   }
 
@@ -270,6 +332,7 @@ class PrayerTimesController extends ChangeNotifier {
       prefs.setString(_kCityAr, _cityAr),
       prefs.setString(_kCityEn, _cityEn),
       prefs.setString(_kMethod, _methodKey),
+      prefs.setString(_kVoice, _voiceId),
       prefs.setBool(_kUsingGps, _usingGps),
     ]);
   }

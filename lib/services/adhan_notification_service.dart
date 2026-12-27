@@ -63,17 +63,24 @@ class AdhanNotificationService {
       final days = [now, now.add(const Duration(days: 1))];
       var id = 100;
 
-      const details = NotificationDetails(
+      final voice = controller.selectedVoice;
+      final channelId = '${_channelId}_${voice.id}';
+      final androidSound = voice.rawResourceName != null
+          ? RawResourceAndroidNotificationSound(voice.rawResourceName!)
+          : null;
+
+      final details = NotificationDetails(
         android: AndroidNotificationDetails(
-          _channelId,
+          channelId,
           _channelName,
           channelDescription: _channelDesc,
           importance: Importance.max,
           priority: Priority.high,
           playSound: true,
+          sound: androidSound,
           enableVibration: true,
         ),
-        iOS: DarwinNotificationDetails(
+        iOS: const DarwinNotificationDetails(
           presentAlert: true,
           presentSound: true,
         ),
