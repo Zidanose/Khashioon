@@ -104,7 +104,7 @@ class WirdAndStatsController extends ChangeNotifier {
     final savedMonth = prefs.getString(_kStatsMonthKey);
 
     _wirdActive = prefs.getBool(_kWirdActive) ?? true;
-    _targetDays = (prefs.getInt(_kWirdTargetDays) ?? 30).clamp(5, 180);
+    _targetDays = (prefs.getInt(_kWirdTargetDays) ?? 30).clamp(1, 365);
     _reminderHour = (prefs.getInt(_kWirdReminderHour) ?? 21).clamp(0, 23);
     _reminderMinute = (prefs.getInt(_kWirdReminderMinute) ?? 0).clamp(0, 59);
     _currentPage = (prefs.getInt(_kWirdCurrentPage) ?? 1).clamp(1, totalMushafPages);
@@ -161,7 +161,7 @@ class WirdAndStatsController extends ChangeNotifier {
     int? startFromPage,
   }) async {
     _wirdActive = active;
-    _targetDays = targetDays.clamp(5, 180);
+    _targetDays = targetDays.clamp(1, 365);
     if (reminderHour != null) _reminderHour = reminderHour.clamp(0, 23);
     if (reminderMinute != null) _reminderMinute = reminderMinute.clamp(0, 59);
     if (startFromPage != null) {

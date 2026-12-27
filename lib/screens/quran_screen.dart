@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:quran/quran.dart' as quran;
 
 import '../core/l10n/app_strings.dart';
@@ -47,8 +48,23 @@ class _QuranScreenState extends State<QuranScreen> {
 
   void _showWirdSetupSheet(bool isArabic, bool useArDigits) {
     var active = widget.wirdController.wirdActive;
-    var days = widget.wirdController.targetDays;
+    var days = widget.wirdController.targetDays.clamp(1, 365);
     var reminderHour = widget.wirdController.reminderHour;
+    var reminderMinute = widget.wirdController.reminderMinute;
+    final daysController = TextEditingController(text: days.toString());
+
+    String formatTime(int h, int m) {
+      final f = (int n) => formatArabicNumber(n, useArabicDigits: useArDigits);
+      final h12 = h == 0 ? 12 : (h > 12 ? h - 12 : h);
+      final minStr = m.toString().padLeft(2, '0');
+      final minFormatted = useArDigits
+          ? minStr.split('').map((c) => f(int.parse(c))).join()
+          : minStr;
+      final period = isArabic
+          ? (h < 12 ? 'صباحاً' : 'مساءً')
+          : (h < 12 ? 'AM' : 'PM');
+      return '${f(h12)}:$minFormatted $period';
+    }
 
     showModalBottomSheet<void>(
       context: context,
@@ -60,160 +76,280 @@ class _QuranScreenState extends State<QuranScreen> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setSheet) {
-            final perDay = (604 / days).ceil();
+            final safeDays = days.clamp(1, 365);
+            final perDay = (604 / safeDays).ceil();
             final f = (int n) => formatArabicNumber(n, useArabicDigits: useArDigits);
-            final reminderOptions = <(int, String)>[
-              (18, isArabic ? '٦ مساءً' : '6 PM'),
-              (20, isArabic ? '٨ مساءً' : '8 PM'),
-              (21, isArabic ? '٩ مساءً' : '9 PM'),
-              (22, isArabic ? '١٠ مساءً' : '10 PM'),
-            ];
+
+            void setDays(int next) {
+              final clamped = next.clamp(1, 365);
+              setSheet(() {
+                days = clamped;
+                daysController.text = clamped.toString();
+                daysController.selection = TextSelection.collapsed(
+                  offset: daysController.text.length,
+                );
+              });
+            }
+
             return SafeArea(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: AppColors.emeraldBorder,
-                          borderRadius: BorderRadius.circular(2),
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  14,
+                  20,
+                  22 + MediaQuery.of(ctx).viewInsets.bottom,
+                ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: AppColors.emeraldBorder,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      isArabic ? 'خطة الختمة والورد اليومي' : 'Khatmah & Daily Wird Plan',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.goldSoft,
+                      const SizedBox(height: 16),
+                      Text(
+                        isArabic ? 'خطة الختمة والورد اليومي' : 'Khatmah & Daily Wird Plan',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.goldSoft,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
+                      const SizedBox(height: 10),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          isArabic
+                              ? 'تفعيل الورد وتنبيه التأخير اليومي'
+                              : 'Enable Wird & Late-Day Reminder',
+                          style: const TextStyle(color: AppColors.textPrimary, fontSize: 14.5),
+                        ),
+                        value: active,
+                        onChanged: (v) => setSheet(() => active = v),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        isArabic ? 'مدة الختمة (بالأيام):' : 'Khatmah duration (days):',
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          IconButton.outlined(
+                            style: IconButton.styleFrom(
+                              side: const BorderSide(color: AppColors.emeraldBorder),
+                              foregroundColor: AppColors.goldSoft,
+                            ),
+                            onPressed: safeDays > 1 ? () => setDays(safeDays - 1) : null,
+                            icon: const Icon(Icons.remove_rounded),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: TextField(
+                              controller: daysController,
+                              keyboardType: TextInputType.number,
+                              textAlign: TextAlign.center,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(3),
+                              ],
+                              style: const TextStyle(
+                                color: AppColors.goldSoft,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                              ),
+                              decoration: InputDecoration(
+                                filled: true,
+                                fillColor: AppColors.emeraldCard,
+                                suffixText: isArabic ? 'يوم' : 'days',
+                                suffixStyle: const TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 13.5,
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 12,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(color: AppColors.emeraldBorder),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(color: AppColors.emeraldBorder),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(color: AppColors.gold),
+                                ),
+                              ),
+                              onChanged: (val) {
+                                final parsed = int.tryParse(val);
+                                if (parsed != null && parsed >= 1) {
+                                  setSheet(() => days = parsed.clamp(1, 365));
+                                }
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          IconButton.outlined(
+                            style: IconButton.styleFrom(
+                              side: const BorderSide(color: AppColors.emeraldBorder),
+                              foregroundColor: AppColors.goldSoft,
+                            ),
+                            onPressed: safeDays < 365 ? () => setDays(safeDays + 1) : null,
+                            icon: const Icon(Icons.add_rounded),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
                         isArabic
-                            ? 'تفعيل الورد وتنبيه التأخير اليومي'
-                            : 'Enable Wird & Late-Day Reminder',
-                        style: const TextStyle(color: AppColors.textPrimary, fontSize: 14.5),
-                      ),
-                      value: active,
-                      onChanged: (v) => setSheet(() => active = v),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      isArabic
-                          ? 'تختم المصحف في ${f(days)} يوماً ← تقرأ ${f(perDay)} صفحة يومياً'
-                          : 'Finish Quran in $days days → $perDay pages/day',
-                      style: const TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.goldSoft,
-                      ),
-                    ),
-                    Slider(
-                      value: days.toDouble(),
-                      min: 7,
-                      max: 90,
-                      divisions: 83,
-                      onChanged: (v) => setSheet(() => days = v.round()),
-                    ),
-                    Wrap(
-                      spacing: 8,
-                      children: [15, 30, 60].map((presetDays) {
-                        final sel = days == presetDays;
-                        return ChoiceChip(
-                          label: Text(
-                            isArabic ? '${f(presetDays)} يوم' : '$presetDays days',
-                          ),
-                          selected: sel,
-                          showCheckmark: false,
-                          selectedColor: AppColors.gold,
-                          backgroundColor: AppColors.emeraldCard,
-                          labelStyle: TextStyle(
-                            color: sel ? AppColors.emeraldDeep : AppColors.textSecondary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          onSelected: (_) => setSheet(() => days = presetDays),
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      isArabic
-                          ? 'وقت إشعار التذكير إذا تأخرت عن ورد اليوم:'
-                          : 'Reminder time if today\'s Wird isn\'t finished:',
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      children: reminderOptions.map((opt) {
-                        final sel = reminderHour == opt.$1;
-                        return ChoiceChip(
-                          label: Text(opt.$2),
-                          selected: sel,
-                          showCheckmark: false,
-                          selectedColor: AppColors.gold,
-                          backgroundColor: AppColors.emeraldCard,
-                          labelStyle: TextStyle(
-                            color: sel ? AppColors.emeraldDeep : AppColors.textSecondary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          onSelected: (_) => setSheet(() => reminderHour = opt.$1),
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 48,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.gold,
-                          foregroundColor: AppColors.emeraldDeep,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
+                            ? 'الورد اليومي: ${f(perDay)} صفحة يومياً'
+                            : 'Daily Wird: $perDay pages/day',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.goldSoft,
                         ),
-                        onPressed: () async {
-                          await AdhanNotificationService.requestPermissions();
-                          await widget.wirdController.configureWird(
-                            active: active,
-                            targetDays: days,
-                            reminderHour: reminderHour,
-                            reminderMinute: 0,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        isArabic
+                            ? 'وقت إشعار التذكير إذا تأخرت عن ورد اليوم:'
+                            : 'Reminder time if today\'s Wird isn\'t finished:',
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () async {
+                          final picked = await showTimePicker(
+                            context: ctx,
+                            initialTime: TimeOfDay(
+                              hour: reminderHour,
+                              minute: reminderMinute,
+                            ),
+                            builder: (timeCtx, child) {
+                              return Theme(
+                                data: Theme.of(timeCtx).copyWith(
+                                  colorScheme: const ColorScheme.dark(
+                                    primary: AppColors.gold,
+                                    onPrimary: AppColors.emeraldDeep,
+                                    surface: AppColors.emeraldSurface,
+                                    onSurface: AppColors.textPrimary,
+                                  ),
+                                ),
+                                child: child!,
+                              );
+                            },
                           );
-                          await AdhanNotificationService.scheduleDailyWirdReminder(
-                            wirdController: widget.wirdController,
-                            isArabic: isArabic,
-                          );
-                          if (ctx.mounted) Navigator.of(ctx).pop();
+                          if (picked != null) {
+                            setSheet(() {
+                              reminderHour = picked.hour;
+                              reminderMinute = picked.minute;
+                            });
+                          }
                         },
-                        child: Text(
-                          isArabic ? 'حفظ خطة الورد والتنبيه' : 'Save Wird Plan & Reminder',
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.emeraldCard,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: AppColors.goldDim),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.access_time_rounded,
+                                color: AppColors.gold,
+                                size: 22,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  formatTime(reminderHour, reminderMinute),
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                isArabic ? 'تحديد الوقت' : 'Pick Time',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.goldSoft,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 18),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.gold,
+                            foregroundColor: AppColors.emeraldDeep,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          onPressed: () async {
+                            final typed = int.tryParse(daysController.text.trim());
+                            final finalDays = (typed ?? days).clamp(1, 365);
+                            await AdhanNotificationService.requestPermissions();
+                            await widget.wirdController.configureWird(
+                              active: active,
+                              targetDays: finalDays,
+                              reminderHour: reminderHour,
+                              reminderMinute: reminderMinute,
+                            );
+                            await AdhanNotificationService.scheduleDailyWirdReminder(
+                              wirdController: widget.wirdController,
+                              isArabic: isArabic,
+                            );
+                            if (ctx.mounted) Navigator.of(ctx).pop();
+                          },
+                          child: Text(
+                            isArabic ? 'حفظ خطة الورد والتنبيه' : 'Save Wird Plan & Reminder',
+                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );
           },
         );
       },
-    );
+    ).whenComplete(daysController.dispose);
   }
 
   bool _matchesQuery(int surahNum) {
