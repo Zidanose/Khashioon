@@ -236,69 +236,94 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
                   behavior: HitTestBehavior.translucent,
                   child: Directionality(
                     textDirection: TextDirection.rtl,
-                    child: PageView.builder(
-                      controller: _pageController,
-                      itemCount: 605,
-                      onPageChanged: _onPageChanged,
-                      itemBuilder: (context, index) {
-                        final pageNum = index + 1;
-                        final delta = index - _pageOffset;
-                        final angle = delta.clamp(-1.0, 1.0) * (math.pi / 3.4);
-                        final scale = (1 - delta.abs() * 0.04).clamp(0.94, 1.0);
-                        final shadowAlpha = (delta.abs() * 0.28).clamp(0.0, 0.28);
+                    child: Builder(
+                      builder: (context) {
+                        Widget buildPage(int pageNum) {
+                          if (pageNum > 604) {
+                            return _MushafDuaLastPage(
+                              key: const ValueKey<int>(605),
+                              nightPaper: _nightPaper,
+                              isArabic: isArabic,
+                            );
+                          }
+                          return _FullScreenMushafPage(
+                            key: ValueKey<int>(pageNum),
+                            pageNumber: pageNum,
+                            fontSize: _fontSize,
+                            nightPaper: _nightPaper,
+                            isInTodayWird: widget.wirdController.isPageInTodayWird(pageNum),
+                            isCompleted: widget.wirdController.isPageCompleted(pageNum),
+                            isBookmarked: widget.wirdController.bookmarkedPage == pageNum,
+                            onToggleBookmark: () async {
+                              await widget.wirdController.toggleBookmarkPage(pageNum);
+                              if (widget.settingsController.settings.hapticFeedback) {
+                                HapticFeedback.lightImpact();
+                              }
+                            },
+                            useArabicDigits: useArDigits,
+                            isArabic: isArabic,
+                          );
+                        }
 
-                        return Transform(
-                          alignment: delta >= 0 ? Alignment.centerRight : Alignment.centerLeft,
-                          transform: Matrix4.identity()
-                            ..setEntry(3, 2, 0.0016)
-                            ..rotateY(angle)
-                            ..scale(scale, scale),
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              if (pageNum > 604)
-                                _MushafDuaLastPage(
-                                  nightPaper: _nightPaper,
-                                  isArabic: isArabic,
-                                )
-                              else
-                                _FullScreenMushafPage(
-                                  pageNumber: pageNum,
-                                  fontSize: _fontSize,
-                                  nightPaper: _nightPaper,
-                                  isInTodayWird: widget.wirdController.isPageInTodayWird(pageNum),
-                                  isCompleted: widget.wirdController.isPageCompleted(pageNum),
-                                  isBookmarked: widget.wirdController.bookmarkedPage == pageNum,
-                                  onToggleBookmark: () async {
-                                    await widget.wirdController.toggleBookmarkPage(pageNum);
-                                    if (widget.settingsController.settings.hapticFeedback) {
-                                      HapticFeedback.lightImpact();
-                                    }
+                        final clampedOffset = _pageOffset.clamp(0.0, 604.0);
+                        final baseIndex = clampedOffset.floor();
+                        final nextIndex = (baseIndex + 1).clamp(0, 604);
+                        final progress = clampedOffset - baseIndex;
+                        final isTurning =
+                            progress > 0.002 && progress < 0.998 && baseIndex != nextIndex;
+
+                        return Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            // محرّك التمرير الفيزيائي الأصلي لتقليب الصفحات بحركة الإصبع
+                            PageView.builder(
+                              controller: _pageController,
+                              itemCount: 605,
+                              onPageChanged: _onPageChanged,
+                              itemBuilder: (context, index) => buildPage(index + 1),
+                            ),
+
+                            // تأثير تقليب ورقة المصحف الحقيقية (الصفحة التالية ثابتة بالأسفل والصفحة الحالية تُقلب فوقها بثنية ورقية وظل واقعي)
+                            if (isTurning)
+                              IgnorePointer(
+                                child: LayoutBuilder(
+                                  builder: (context, constraints) {
+                                    final w = constraints.maxWidth;
+                                    final curlX = (progress * w).clamp(0.0, w);
+
+                                    return Stack(
+                                      fit: StackFit.expand,
+                                      children: [
+                                        // الصفحة التالية بالأسفل مسطحة وثابتة بدون أي تشويه ثلاثي الأبعاد
+                                        buildPage(nextIndex + 1),
+
+                                        // تظليل ناعم جداً يتلاشى كلما انكشفت الصفحة التالية
+                                        ColoredBox(
+                                          color: Colors.black.withValues(
+                                            alpha: (1.0 - progress) * 0.11,
+                                          ),
+                                        ),
+
+                                        // الصفحة الحالية بالأعلى تُرفع وتُقلب تدريجياً من اليسار لليمين
+                                        ClipRect(
+                                          clipper: _PaperPeelClipper(curlX: curlX),
+                                          child: buildPage(baseIndex + 1),
+                                        ),
+
+                                        // ثنية الورقة المقلوبة والظل الواقعي الساقط على الصفحة السفلية
+                                        CustomPaint(
+                                          painter: _PaperCurlPainter(
+                                            progress: progress,
+                                            curlX: curlX,
+                                            nightPaper: _nightPaper,
+                                          ),
+                                        ),
+                                      ],
+                                    );
                                   },
-                                  useArabicDigits: useArDigits,
-                                  isArabic: isArabic,
                                 ),
-                              if (shadowAlpha > 0.01)
-                                IgnorePointer(
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: delta >= 0
-                                            ? Alignment.centerRight
-                                            : Alignment.centerLeft,
-                                        end: delta >= 0
-                                            ? Alignment.centerLeft
-                                            : Alignment.centerRight,
-                                        colors: [
-                                          Colors.black.withValues(alpha: shadowAlpha),
-                                          Colors.transparent,
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
+                              ),
+                          ],
                         );
                       },
                     ),
@@ -411,6 +436,7 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
 
 class _FullScreenMushafPage extends StatelessWidget {
   const _FullScreenMushafPage({
+    super.key,
     required this.pageNumber,
     required this.fontSize,
     required this.nightPaper,
@@ -725,6 +751,7 @@ class _SilkRibbonPainter extends CustomPainter {
 
 class _MushafDuaLastPage extends StatelessWidget {
   const _MushafDuaLastPage({
+    super.key,
     required this.nightPaper,
     required this.isArabic,
   });
@@ -779,4 +806,115 @@ class _MushafDuaLastPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// قصّ الصفحة العلوية بامتداد خط تقليب الورقة حتى تنكشف الصفحة السفلية مسطّحة تماماً.
+class _PaperPeelClipper extends CustomClipper<Rect> {
+  const _PaperPeelClipper({required this.curlX});
+
+  final double curlX;
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(curlX, 0, size.width, size.height);
+
+  @override
+  bool shouldReclip(covariant _PaperPeelClipper oldClipper) =>
+      oldClipper.curlX != curlX;
+}
+
+/// يرسم ثنية الورقة المقلوبة (ظهر الورقة المقوّس + الإضاءة الناعمة + الظل الساقط على الصفحة التالية).
+class _PaperCurlPainter extends CustomPainter {
+  const _PaperCurlPainter({
+    required this.progress,
+    required this.curlX,
+    required this.nightPaper,
+  });
+
+  final double progress;
+  final double curlX;
+  final bool nightPaper;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final curveFactor = math.sin(progress * math.pi).clamp(0.0, 1.0);
+    if (curveFactor <= 0.005) return;
+
+    // عرض الظل الساقط على الصفحة السفلية (يسار خط التقليب)
+    final castShadowWidth = (curveFactor * 42.0).clamp(8.0, 42.0);
+    final shadowLeft = (curlX - castShadowWidth).clamp(0.0, size.width);
+    if (curlX > shadowLeft) {
+      final castRect = Rect.fromLTRB(shadowLeft, 0, curlX, size.height);
+      final castPaint = Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [
+            Colors.transparent,
+            Colors.black.withValues(alpha: (nightPaper ? 0.42 : 0.24) * curveFactor),
+          ],
+          stops: const [0.0, 1.0],
+        ).createShader(castRect);
+      canvas.drawRect(castRect, castPaint);
+    }
+
+    // عرض شريط ظهر الورقة المثنيّة (يمين خط التقليب)
+    final curlWidth = (curveFactor * size.width * 0.14).clamp(10.0, 62.0);
+    final curlRight = (curlX + curlWidth).clamp(0.0, size.width);
+    if (curlRight > curlX) {
+      final curlRect = Rect.fromLTRB(curlX, 0, curlRight, size.height);
+      final backBase = nightPaper
+          ? const Color(0xFF132D23)
+          : const Color(0xFFF2E9D4);
+      final backHighlight = nightPaper
+          ? const Color(0xFF1E4436)
+          : const Color(0xFFFFFDF7);
+      final backCrease = nightPaper
+          ? const Color(0xFF0A1D16)
+          : const Color(0xFFDCD0B4);
+
+      final curlPaint = Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [
+            backCrease,
+            backBase,
+            backHighlight,
+            backBase,
+            backCrease,
+          ],
+          stops: const [0.0, 0.22, 0.52, 0.82, 1.0],
+        ).createShader(curlRect);
+      canvas.drawRect(curlRect, curlPaint);
+
+      // ظل ناعم من حافة الثنية على بقية الصفحة العلوية
+      final rightShadowEnd = (curlRight + 16.0 * curveFactor).clamp(0.0, size.width);
+      if (rightShadowEnd > curlRight) {
+        final rightShadowRect = Rect.fromLTRB(curlRight, 0, rightShadowEnd, size.height);
+        final rightShadowPaint = Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [
+              Colors.black.withValues(alpha: (nightPaper ? 0.28 : 0.14) * curveFactor),
+              Colors.transparent,
+            ],
+          ).createShader(rightShadowRect);
+        canvas.drawRect(rightShadowRect, rightShadowPaint);
+      }
+    }
+
+    // خط حافة الورقة الرفيع لإبراز سماكة الورق
+    final edgePaint = Paint()
+      ..color = (nightPaper ? Colors.white : const Color(0xFF8C7A56))
+          .withValues(alpha: 0.22 * curveFactor)
+      ..strokeWidth = 1.0;
+    canvas.drawLine(Offset(curlX, 0), Offset(curlX, size.height), edgePaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _PaperCurlPainter oldDelegate) =>
+      oldDelegate.curlX != curlX ||
+      oldDelegate.progress != progress ||
+      oldDelegate.nightPaper != nightPaper;
 }

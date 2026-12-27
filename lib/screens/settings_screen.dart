@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/l10n/app_strings.dart';
 import '../core/theme/app_theme.dart';
@@ -483,6 +484,58 @@ class _SettingsScreenState extends State<SettingsScreen>
                       MaterialPageRoute<void>(
                         builder: (_) => PrivacyScreen(
                           languageCode: s.languageCode,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+
+              const SizedBox(height: 14),
+
+              // قنوات التواصل والدعم الفني
+              _SectionCard(
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(
+                    Icons.mail_outline_rounded,
+                    color: AppColors.gold,
+                  ),
+                  title: Text(
+                    strings.isArabic ? 'تواصل معنا' : 'Contact Us',
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  subtitle: const Text(
+                    'support@maroska.com',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      color: AppColors.goldSoft,
+                    ),
+                  ),
+                  trailing: const Icon(
+                    Icons.copy_rounded,
+                    color: AppColors.textSecondary,
+                    size: 20,
+                  ),
+                  onTap: () async {
+                    await Clipboard.setData(
+                      const ClipboardData(text: 'support@maroska.com'),
+                    );
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        backgroundColor: AppColors.emeraldCard,
+                        behavior: SnackBarBehavior.floating,
+                        duration: const Duration(seconds: 2),
+                        content: Text(
+                          strings.isArabic
+                              ? 'تم نسخ البريد الإلكتروني: support@maroska.com'
+                              : 'Email copied: support@maroska.com',
+                          style: const TextStyle(color: AppColors.goldSoft),
                         ),
                       ),
                     );

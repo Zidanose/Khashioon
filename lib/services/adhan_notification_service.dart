@@ -237,7 +237,7 @@ class AdhanNotificationService {
         final text = list[i % list.length];
         await _plugin.zonedSchedule(
           300 + i,
-          isArabic ? 'خَاشِعُونَ • ذكرٌ يُطمئن القلب' : 'Khashi\'oon • Dhikr Reminder',
+          isArabic ? 'خَاشِعُونَ' : 'Khashi\'oon',
           text,
           scheduled,
           details,
@@ -260,7 +260,7 @@ class AdhanNotificationService {
       final text = isArabic ? _kPopupAdhkarAr.first : _kPopupAdhkarEn.first;
       await _plugin.show(
         399,
-        isArabic ? 'خَاشِعُونَ • ذكرٌ يُطمئن القلب' : 'Khashi\'oon • Dhikr Reminder',
+        isArabic ? 'خَاشِعُونَ' : 'Khashi\'oon',
         text,
         const NotificationDetails(
           android: AndroidNotificationDetails(
