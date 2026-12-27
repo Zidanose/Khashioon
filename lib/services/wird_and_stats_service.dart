@@ -1,15 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// خدمة خطة الورد اليومي للقرآن + إحصائيات الإنجاز اليومية والشهرية (أوفلاين 100%).
+/// خدمة خطة الورد اليومي للقرآن + تتبع الصفحات المكتملة بالضغط المطوّل + إحصائيات الإنجاز.
 class WirdAndStatsController extends ChangeNotifier {
   static const int totalMushafPages = 604;
 
   static const _kWirdActive = 'wird_active';
   static const _kWirdTargetDays = 'wird_target_days';
+  static const _kWirdReminderHour = 'wird_reminder_hour';
+  static const _kWirdReminderMinute = 'wird_reminder_minute';
   static const _kWirdStartPage = 'wird_today_start_page';
   static const _kWirdCurrentPage = 'wird_current_page';
   static const _kWirdLastDate = 'wird_last_date';
+  static const _kCompletedPages = 'wird_completed_pages_list';
   static const _kKhatmahCountMonth = 'stats_khatmah_month';
   static const _kKhatmahTotal = 'stats_khatmah_total';
   static const _kStatsMonthKey = 'stats_month_key';
@@ -20,10 +23,13 @@ class WirdAndStatsController extends ChangeNotifier {
   static const _kBookmarkPage = 'mushaf_ribbon_bookmark_page';
 
   bool _wirdActive = true;
-  int _targetDays = 30; // الافتراضي: ختمة في شهر (20 صفحة يومياً)
+  int _targetDays = 30;
+  int _reminderHour = 21; // 9:00 PM افتراضياً لتذكير التأخير عن الورد
+  int _reminderMinute = 0;
   int _todayStartPage = 1;
   int _currentPage = 1;
   int? _bookmarkedPage;
+  final Set<int> _completedPages = <int>{};
   int _monthlyKhatmahs = 0;
   int _totalKhatmahs = 0;
   int _monthlyTasbeeh = 0;
@@ -32,6 +38,8 @@ class WirdAndStatsController extends ChangeNotifier {
 
   bool get wirdActive => _wirdActive;
   int get targetDays => _targetDays;
+  int get reminderHour => _reminderHour;
+  int get reminderMinute => _reminderMinute;
   int get currentPage => _currentPage;
   int? get bookmarkedPage => _bookmarkedPage;
   int get monthlyKhatmahs => _monthlyKhatmahs;
@@ -39,34 +47,46 @@ class WirdAndStatsController extends ChangeNotifier {
   int get monthlyTasbeeh => _monthlyTasbeeh;
   int get monthlyAdhkar => _monthlyAdhkar;
   int get todayAdhkar => _todayAdhkar;
+  int get totalCompletedPagesCount => _completedPages.length;
 
-  int get pagesPerDay => (totalMushafPages / _targetDays).ceil().clamp(1, totalMushafPages);
+  int get pagesPerDay =>
+      (totalMushafPages / _targetDays).ceil().clamp(1, totalMushafPages);
 
   int get todayStartPage => _todayStartPage.clamp(1, totalMushafPages);
 
   int get todayEndPage =>
       (_todayStartPage + pagesPerDay - 1).clamp(1, totalMushafPages);
 
-  /// هل الصفحة [page] تقع ضمن ورد اليوم؟ (تُلوّن بلون مميز في المصحف)
+  bool isPageCompleted(int page) => _completedPages.contains(page);
+
+  /// هل الصفحة تقع ضمن ورد اليوم ولم تُقرأ بعد؟
   bool isPageInTodayWird(int page) {
     if (!_wirdActive) return false;
     return page >= todayStartPage && page <= todayEndPage;
   }
 
-  /// عدد الصفحات المقروءة من ورد اليوم.
+  /// عدد الصفحات التي أتمّها المستخدم من ورد اليوم فعلياً (بالضغط المطوّل -> نعم).
   int get todayPagesDone {
-    if (_currentPage < todayStartPage) return 0;
-    if (_currentPage > todayEndPage) return todayEndPage - todayStartPage + 1;
-    return (_currentPage - todayStartPage + 1).clamp(0, pagesPerDay);
+    var done = 0;
+    for (var p = todayStartPage; p <= todayEndPage; p++) {
+      if (_completedPages.contains(p)) done++;
+    }
+    return done;
   }
 
-  double get todayWirdProgress {
-    final totalToday = (todayEndPage - todayStartPage + 1).clamp(1, totalMushafPages);
-    return (todayPagesDone / totalToday).clamp(0.0, 1.0);
-  }
+  int get todayTotalPages =>
+      (todayEndPage - todayStartPage + 1).clamp(1, totalMushafPages);
+
+  int get todayRemainingPages =>
+      (todayTotalPages - todayPagesDone).clamp(0, todayTotalPages);
+
+  bool get isTodayWirdFinished => todayRemainingPages == 0;
+
+  double get todayWirdProgress =>
+      (todayPagesDone / todayTotalPages).clamp(0.0, 1.0);
 
   double get khatmahProgress =>
-      (_currentPage / totalMushafPages).clamp(0.0, 1.0);
+      (_completedPages.length / totalMushafPages).clamp(0.0, 1.0);
 
   String _todayKey() {
     final now = DateTime.now();
@@ -85,10 +105,18 @@ class WirdAndStatsController extends ChangeNotifier {
 
     _wirdActive = prefs.getBool(_kWirdActive) ?? true;
     _targetDays = (prefs.getInt(_kWirdTargetDays) ?? 30).clamp(5, 180);
+    _reminderHour = (prefs.getInt(_kWirdReminderHour) ?? 21).clamp(0, 23);
+    _reminderMinute = (prefs.getInt(_kWirdReminderMinute) ?? 0).clamp(0, 59);
     _currentPage = (prefs.getInt(_kWirdCurrentPage) ?? 1).clamp(1, totalMushafPages);
-    _todayStartPage = (prefs.getInt(_kWirdStartPage) ?? _currentPage).clamp(1, totalMushafPages);
+    _todayStartPage =
+        (prefs.getInt(_kWirdStartPage) ?? _currentPage).clamp(1, totalMushafPages);
     _bookmarkedPage = prefs.getInt(_kBookmarkPage);
     _totalKhatmahs = prefs.getInt(_kKhatmahTotal) ?? 0;
+
+    final rawCompleted = prefs.getStringList(_kCompletedPages) ?? const [];
+    _completedPages
+      ..clear()
+      ..addAll(rawCompleted.map(int.tryParse).whereType<int>());
 
     if (savedMonth == curMonth) {
       _monthlyKhatmahs = prefs.getInt(_kKhatmahCountMonth) ?? 0;
@@ -108,10 +136,17 @@ class WirdAndStatsController extends ChangeNotifier {
       _todayAdhkar = 0;
     }
 
-    // في يوم جديد: نبدأ ورد اليوم من الصفحة التالية لآخر صفحة قرأها المستخدم
+    // في يوم جديد: يبدأ ورد اليوم من أول صفحة غير مكتملة بعد آخر ورد
     final savedWirdDate = prefs.getString(_kWirdLastDate);
     if (savedWirdDate != null && savedWirdDate != _todayKey()) {
-      _todayStartPage = _currentPage;
+      var nextStart = 1;
+      for (var p = 1; p <= totalMushafPages; p++) {
+        if (!_completedPages.contains(p)) {
+          nextStart = p;
+          break;
+        }
+      }
+      _todayStartPage = nextStart;
       await prefs.setInt(_kWirdStartPage, _todayStartPage);
     }
     await prefs.setString(_kWirdLastDate, _todayKey());
@@ -121,10 +156,14 @@ class WirdAndStatsController extends ChangeNotifier {
   Future<void> configureWird({
     required bool active,
     required int targetDays,
+    int? reminderHour,
+    int? reminderMinute,
     int? startFromPage,
   }) async {
     _wirdActive = active;
     _targetDays = targetDays.clamp(5, 180);
+    if (reminderHour != null) _reminderHour = reminderHour.clamp(0, 23);
+    if (reminderMinute != null) _reminderMinute = reminderMinute.clamp(0, 59);
     if (startFromPage != null) {
       _currentPage = startFromPage.clamp(1, totalMushafPages);
       _todayStartPage = _currentPage;
@@ -133,22 +172,48 @@ class WirdAndStatsController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// تأكيد إتمام قراءة صفحة (عند الضغط المطوّل -> نعم):
+  /// تتحول الصفحة للون الأخضر وتُخصم من ورد اليوم، وعند إتمام 604 صفحات تُحتسب ختمة جديدة.
+  Future<({bool completedWirdToday, bool completedKhatmah})> markPageCompleted(
+    int page,
+  ) async {
+    final clamped = page.clamp(1, totalMushafPages);
+    _completedPages.add(clamped);
+    _currentPage = clamped;
+
+    var completedKhatmah = false;
+    if (_completedPages.length >= totalMushafPages) {
+      _monthlyKhatmahs++;
+      _totalKhatmahs++;
+      _completedPages.clear();
+      _currentPage = 1;
+      _todayStartPage = 1;
+      completedKhatmah = true;
+    }
+
+    await _save();
+    notifyListeners();
+    return (
+      completedWirdToday: isTodayWirdFinished,
+      completedKhatmah: completedKhatmah,
+    );
+  }
+
+  Future<void> unmarkPageCompleted(int page) async {
+    _completedPages.remove(page);
+    await _save();
+    notifyListeners();
+  }
+
   Future<bool> recordPageVisited(int page) async {
     final clamped = page.clamp(1, totalMushafPages);
-    var completedKhatmah = false;
-    if (clamped > _currentPage || clamped == totalMushafPages) {
+    if (_currentPage != clamped) {
       _currentPage = clamped;
-      if (_currentPage >= totalMushafPages) {
-        _monthlyKhatmahs++;
-        _totalKhatmahs++;
-        _currentPage = 1;
-        _todayStartPage = 1;
-        completedKhatmah = true;
-      }
-      await _save();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_kWirdCurrentPage, _currentPage);
       notifyListeners();
     }
-    return completedKhatmah;
+    return false;
   }
 
   Future<void> toggleBookmarkPage(int page) async {
@@ -187,9 +252,15 @@ class WirdAndStatsController extends ChangeNotifier {
     await Future.wait([
       prefs.setBool(_kWirdActive, _wirdActive),
       prefs.setInt(_kWirdTargetDays, _targetDays),
+      prefs.setInt(_kWirdReminderHour, _reminderHour),
+      prefs.setInt(_kWirdReminderMinute, _reminderMinute),
       prefs.setInt(_kWirdStartPage, _todayStartPage),
       prefs.setInt(_kWirdCurrentPage, _currentPage),
       prefs.setString(_kWirdLastDate, _todayKey()),
+      prefs.setStringList(
+        _kCompletedPages,
+        _completedPages.map((e) => e.toString()).toList(),
+      ),
       prefs.setString(_kStatsMonthKey, _monthKey()),
       prefs.setInt(_kKhatmahCountMonth, _monthlyKhatmahs),
       prefs.setInt(_kKhatmahTotal, _totalKhatmahs),

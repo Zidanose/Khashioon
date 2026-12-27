@@ -5,6 +5,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'prayer_times_service.dart';
+import 'wird_and_stats_service.dart';
 
 const List<String> _kPopupAdhkarAr = [
   'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ.',
@@ -47,6 +48,10 @@ class AdhanNotificationService {
   static const _popupChannelId = 'khashioon_adhkar_popup_channel';
   static const _popupChannelName = 'بوب أب الأذكار التلقائية';
   static const _popupChannelDesc = 'تذكيرات منبثقة هادئة بالأذكار على شاشة الهاتف';
+
+  static const _wirdChannelId = 'khashioon_wird_reminder_channel';
+  static const _wirdChannelName = 'تذكير الورد اليومي للقرآن';
+  static const _wirdChannelDesc = 'تنبيه لطيف إذا تأخرت عن إتمام وردك اليومي من القرآن';
 
   static const _kPopupEnabled = 'adhkar_popup_enabled';
   static const _kPopupIntervalMin = 'adhkar_popup_interval_min';
@@ -277,6 +282,73 @@ class AdhanNotificationService {
       );
     } catch (e) {
       debugPrint('Test adhkar popup error: $e');
+    }
+  }
+
+  /// جدولة إشعار تذكير تلقائي إذا تأخر المستخدم عن إتمام ورد اليوم من القرآن.
+  static Future<void> scheduleDailyWirdReminder({
+    required WirdAndStatsController wirdController,
+    required bool isArabic,
+  }) async {
+    try {
+      await init();
+      if (!_initialized) return;
+      await _plugin.cancel(450);
+
+      if (!wirdController.wirdActive) return;
+
+      final now = DateTime.now();
+      var fireAt = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        wirdController.reminderHour,
+        wirdController.reminderMinute,
+      );
+
+      // إذا أتم ورد اليوم بالفعل أو فات وقت التذكير اليوم -> نجدوله لغدٍ
+      if (wirdController.isTodayWirdFinished || !fireAt.isAfter(now)) {
+        fireAt = fireAt.add(const Duration(days: 1));
+      }
+
+      final remaining = wirdController.isTodayWirdFinished
+          ? wirdController.pagesPerDay
+          : wirdController.todayRemainingPages;
+
+      final scheduled = tz.TZDateTime.from(fireAt, tz.local);
+      final title = isArabic
+          ? 'تذكير ورد القرآن اليومي'
+          : 'Daily Quran Wird Reminder';
+      final body = isArabic
+          ? 'لم تنهِ وردك اليوم بعد — تبقّى لك $remaining صفحة (من ص ${wirdController.todayStartPage} إلى ص ${wirdController.todayEndPage}).'
+          : 'You have $remaining pages left for today\'s Wird (p.${wirdController.todayStartPage}–${wirdController.todayEndPage}).';
+
+      await _plugin.zonedSchedule(
+        450,
+        title,
+        body,
+        scheduled,
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            _wirdChannelId,
+            _wirdChannelName,
+            channelDescription: _wirdChannelDesc,
+            importance: Importance.high,
+            priority: Priority.high,
+            playSound: true,
+            enableVibration: true,
+          ),
+          iOS: DarwinNotificationDetails(
+            presentAlert: true,
+            presentSound: true,
+          ),
+        ),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+      );
+    } catch (e) {
+      debugPrint('Wird reminder schedule error: $e');
     }
   }
 }

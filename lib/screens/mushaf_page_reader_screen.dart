@@ -6,6 +6,7 @@ import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/theme/app_theme.dart';
+import '../services/adhan_notification_service.dart';
 import '../services/settings_service.dart';
 import '../services/wird_and_stats_service.dart';
 import 'khatmah_dua_screen.dart';
@@ -89,21 +90,112 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
       HapticFeedback.selectionClick();
     }
     if (pageNum > 604) return;
-    final khatmahDone = await widget.wirdController.recordPageVisited(pageNum);
-    if (khatmahDone && mounted) {
-      final isAr = widget.settingsController.settings.languageCode == 'ar';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          backgroundColor: AppColors.emeraldCard,
-          content: Text(
-            isAr
-                ? 'مبارك! أتممت ختمة كاملة للقرآن الكريم، تقبّل الله منك.'
-                : 'Mubarak! You completed a full Khatmah of the Holy Quran.',
-            style: const TextStyle(color: AppColors.goldSoft),
-          ),
-        ),
-      );
+    await widget.wirdController.recordPageVisited(pageNum);
+  }
+
+  Future<void> _promptPageCompletion(int pageNum) async {
+    if (pageNum > 604) return;
+    final settings = widget.settingsController.settings;
+    final isArabic = settings.languageCode == 'ar';
+    final useArDigits = isArabic && settings.useArabicDigits;
+    final f = (int n) => formatArabicNumber(n, useArabicDigits: useArDigits);
+    final alreadyDone = widget.wirdController.isPageCompleted(pageNum);
+
+    if (settings.hapticFeedback) {
+      HapticFeedback.mediumImpact();
     }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          backgroundColor: AppColors.emeraldSurface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+            side: const BorderSide(color: AppColors.goldDim),
+          ),
+          title: Text(
+            alreadyDone
+                ? (isArabic ? 'صفحة ${f(pageNum)} مكتملة بالفعل' : 'Page $pageNum Already Completed')
+                : (isArabic ? 'هل أتممت قراءة صفحة ${f(pageNum)}؟' : 'Finished reading page $pageNum?'),
+            style: const TextStyle(color: AppColors.goldSoft, fontWeight: FontWeight.w700),
+          ),
+          content: Text(
+            alreadyDone
+                ? (isArabic
+                    ? 'هل تريد إلغاء علامة الإتمام عن هذه الصفحة؟'
+                    : 'Do you want to unmark this page as completed?')
+                : (isArabic
+                    ? 'عند اختيار «نعم» ستتحول الصفحة للون الأخضر وتُخصم تلقائياً من وردك اليومي.'
+                    : 'Selecting Yes turns the page green and deducts it from your daily Wird.'),
+            style: const TextStyle(color: AppColors.textSecondary, height: 1.5),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text(
+                isArabic ? 'لا' : 'No',
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.gold,
+                foregroundColor: AppColors.emeraldDeep,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(
+                alreadyDone
+                    ? (isArabic ? 'إلغاء الإتمام' : 'Unmark')
+                    : (isArabic ? 'نعم، أتممتها ✓' : 'Yes, Completed ✓'),
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    if (alreadyDone) {
+      await widget.wirdController.unmarkPageCompleted(pageNum);
+      await AdhanNotificationService.scheduleDailyWirdReminder(
+        wirdController: widget.wirdController,
+        isArabic: isArabic,
+      );
+      return;
+    }
+
+    final res = await widget.wirdController.markPageCompleted(pageNum);
+    await AdhanNotificationService.scheduleDailyWirdReminder(
+      wirdController: widget.wirdController,
+      isArabic: isArabic,
+    );
+
+    if (!mounted) return;
+    final rem = widget.wirdController.todayRemainingPages;
+    final msg = res.completedKhatmah
+        ? (isArabic
+            ? 'مبارك! أتممت ختمة كاملة للقرآن الكريم، تقبّل الله منك.'
+            : 'Mubarak! You completed a full Khatmah!')
+        : res.completedWirdToday
+            ? (isArabic
+                ? 'ما شاء الله! أتممت ورد اليوم بالكامل ✓'
+                : 'MashaAllah! Today\'s Wird is complete ✓')
+            : (isArabic
+                ? 'تم إتمام صفحة ${f(pageNum)} ✓ • متبقي ${f(rem)} صفحة من ورد اليوم'
+                : 'Page $pageNum completed ✓ • $rem pages left today');
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: AppColors.emeraldCard,
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+        content: Text(msg, style: const TextStyle(color: AppColors.goldSoft)),
+      ),
+    );
   }
 
   @override
@@ -124,9 +216,12 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
         final firstVerse = pageData.isNotEmpty ? (pageData.first['start'] as int) : 1;
         final juz = quran.getJuzNumber(firstSurah, firstVerse);
 
+        final isCompletedPage = !isDuaPage && widget.wirdController.isPageCompleted(safePage);
         final Color outerBg = _nightPaper
             ? AppColors.emeraldDeep
-            : (inWird ? const Color(0xFFFDF1D0) : const Color(0xFFFAF6EB));
+            : isCompletedPage
+                ? const Color(0xFFE3F3E8)
+                : (inWird ? const Color(0xFFFDF1D0) : const Color(0xFFFAF6EB));
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: _nightPaper ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
@@ -134,9 +229,10 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
             backgroundColor: outerBg,
             body: Stack(
               children: [
-                // المصحف بملء الشاشة — 604 صفحة + صفحة 605 دعاء ختم القرآن الكريم
+                // المصحف بملء الشاشة — لمسة لإظهار الشريط، وضغط مطوّل لتأكيد إتمام الصفحة
                 GestureDetector(
                   onTap: () => setState(() => _showChrome = !_showChrome),
+                  onLongPress: isDuaPage ? null : () => _promptPageCompletion(safePage),
                   behavior: HitTestBehavior.translucent,
                   child: Directionality(
                     textDirection: TextDirection.rtl,
@@ -171,6 +267,7 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
                                   fontSize: _fontSize,
                                   nightPaper: _nightPaper,
                                   isInTodayWird: widget.wirdController.isPageInTodayWird(pageNum),
+                                  isCompleted: widget.wirdController.isPageCompleted(pageNum),
                                   isBookmarked: widget.wirdController.bookmarkedPage == pageNum,
                                   onToggleBookmark: () async {
                                     await widget.wirdController.toggleBookmarkPage(pageNum);
@@ -318,6 +415,7 @@ class _FullScreenMushafPage extends StatelessWidget {
     required this.fontSize,
     required this.nightPaper,
     required this.isInTodayWird,
+    required this.isCompleted,
     required this.isBookmarked,
     required this.onToggleBookmark,
     required this.useArabicDigits,
@@ -328,6 +426,7 @@ class _FullScreenMushafPage extends StatelessWidget {
   final double fontSize;
   final bool nightPaper;
   final bool isInTodayWird;
+  final bool isCompleted;
   final bool isBookmarked;
   final VoidCallback onToggleBookmark;
   final bool useArabicDigits;
@@ -339,10 +438,18 @@ class _FullScreenMushafPage extends StatelessWidget {
     final padded = pageNumber.toString().padLeft(3, '0');
     final mushafImageUrl = 'https://files.quran.app/hafs/madani/width_1024/page$padded.png';
 
-    // ورق المصحف الكريمي الحقيقي (صفحة الورد بلون دافئ مميز قليلاً)
+    // 3 ألوان ذكية لورق المصحف: أخضر هادئ للمكتمل • ذهبي دافئ لورد اليوم • كريمي أصلي للباقي
     final Color paperBg = nightPaper
-        ? (isInTodayWird ? const Color(0xFF0E2C22) : AppColors.emeraldDeep)
-        : (isInTodayWird ? const Color(0xFFFDF1D0) : const Color(0xFFFAF6EB));
+        ? (isCompleted
+            ? const Color(0xFF0E3324)
+            : isInTodayWird
+                ? const Color(0xFF1A2A1C)
+                : AppColors.emeraldDeep)
+        : (isCompleted
+            ? const Color(0xFFE3F3E8)
+            : isInTodayWird
+                ? const Color(0xFFFDF1D0)
+                : const Color(0xFFFAF6EB));
 
     final Color inkColor = nightPaper ? AppColors.textPrimary : const Color(0xFF111111);
     final Color mutedInk = nightPaper ? AppColors.goldDim : const Color(0xFF6B5E44);
@@ -474,7 +581,26 @@ class _FullScreenMushafPage extends StatelessWidget {
                           color: mutedInk,
                         ),
                       ),
-                      if (isInTodayWird)
+                      if (isCompleted)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 1),
+                          decoration: BoxDecoration(
+                            color: nightPaper
+                                ? const Color(0xFF174A36)
+                                : const Color(0xFFC5E8D0),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: const Color(0xFF2B8A5E), width: 0.9),
+                          ),
+                          child: Text(
+                            isArabic ? 'تمت القراءة ✓' : 'Completed ✓',
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              color: nightPaper ? const Color(0xFF8EF0BD) : const Color(0xFF145335),
+                            ),
+                          ),
+                        )
+                      else if (isInTodayWird)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 1),
                           decoration: BoxDecoration(

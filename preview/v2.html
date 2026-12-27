@@ -134,6 +134,17 @@
       will-change: transform;
     }
     .mushaf-paper.wird-page { background: #FDF1D0; }
+    .mushaf-paper.done-page { background: #E3F3E8 !important; }
+    #tab-quran.done-bg { background: #E3F3E8 !important; }
+    .confirm-modal {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.65); z-index: 70;
+      display: none; align-items: center; justify-content: center; padding: 24px;
+    }
+    .confirm-modal.open { display: flex; }
+    .confirm-box {
+      background: var(--emerald-surface); border: 1.5px solid var(--gold);
+      border-radius: 22px; padding: 18px; width: 100%; text-align: center;
+    }
     .mushaf-paper.smooth { transition: transform 0.34s cubic-bezier(.2,.85,.25,1); }
     .mushaf-shadow {
       position: absolute; inset: 0; pointer-events: none; opacity: 0;
@@ -310,17 +321,18 @@
       <div class="card" style="padding:10px 14px;border-color:var(--gold);"><div class="row"><span>العشاء</span><strong style="color:var(--gold-soft);">٦:٢٤ م</strong></div></div>
     </section>
 
-    <!-- 3. تبويب المصحف الحقيقي بملء الشاشة (تقليب تفاعلي بالسحب باليد بدون أزرار) -->
+    <!-- 3. تبويب المصحف الحقيقي بملء الشاشة (مالي الصفحة + شريط العلامة الحمراء + تقليب بالسحب) -->
     <section id="tab-quran" class="tab-view wird-bg">
       <div id="mushaf-stage" class="mushaf-stage">
         <div id="mushaf-paper" class="mushaf-paper wird-page">
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 16px 2px;font-size:13px;font-weight:700;color:#6B5E44;">
+          <div id="silk-ribbon" onclick="toggleRibbon()" title="علامة الوقف" style="position:absolute;top:0;left:22px;width:26px;height:68px;background:#B11E2D;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);border-left:1px solid #EBD27E;border-right:1px solid #EBD27E;z-index:10;cursor:pointer;transition:height 0.2s,opacity 0.2s;"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 14px 0;font-size:12.5px;font-weight:700;color:#6B5E44;">
             <span id="m-surah-top">سورة الكهف</span>
-            <span id="m-wird-badge" style="background:#F3DFA6;color:#5D460B;border:1px solid #D4AF37;padding:1px 9px;border-radius:10px;font-size:11px;">ورد اليوم</span>
+            <span id="m-wird-badge" style="background:#F3DFA6;color:#5D460B;border:1px solid #D4AF37;padding:1px 9px;border-radius:10px;font-size:10.5px;">ورد اليوم</span>
             <span id="m-juz-top">الجزء ١٥</span>
           </div>
-          <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:2px 6px;overflow:hidden;">
-            <img id="m-img" draggable="false" src="https://files.quran.app/hafs/madani/width_1024/page299.png" alt="مصحف المدينة" style="width:100%;height:100%;object-fit:contain;pointer-events:none;" />
+          <div style="flex:1;display:flex;align-items:stretch;justify-content:stretch;padding:0 2px;overflow:hidden;">
+            <img id="m-img" draggable="false" src="https://files.quran.app/hafs/madani/width_1024/page299.png" alt="مصحف المدينة" style="width:100%;height:100%;object-fit:fill;pointer-events:none;" />
           </div>
           <div id="m-footer" class="mushaf-footer">﴿ ٢٩٩ ﴾</div>
           <div id="m-shadow" class="mushaf-shadow"></div>
@@ -427,30 +439,68 @@
       </div>
     </div>
 
-    <!-- دليل الوضوء التفاعلي المتحرك -->
+    <!-- دليل الوضوء المصور التفاعلي + الفرائض والسنن -->
     <div id="overlay-wudu" class="overlay">
       <div class="row" style="margin-bottom:10px;">
-        <div class="header-title" style="margin:0;">💧 الوضوء التفاعلي</div>
+        <div class="header-title" style="margin:0;">💧 كيف تتوضأ؟</div>
         <button class="icon-pill" onclick="openOverlay('overlay-dashboard')">← رجوع</button>
       </div>
-      <div id="wudu-bars" class="step-bars"></div>
-      <div style="text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center;">
-        <div id="w-step-num" style="font-size:12.5px;color:var(--gold-dim);font-weight:700;">الخطوة ١ من ٨</div>
-        <div id="w-title" style="font-size:22px;font-weight:800;color:var(--gold-soft);margin-top:4px;"></div>
-
-        <div class="wudu-stage" onclick="tapWuduWash()">
-          <div class="wudu-ripple"></div>
-          <div class="wudu-ripple r2"></div>
-          <div class="wudu-ripple r3"></div>
-          <div id="w-icon" class="wudu-core">🤲</div>
-        </div>
-
-        <div id="w-wash-dots" class="wash-dots"></div>
-        <div id="w-desc" style="font-size:15px;line-height:1.65;color:var(--text-primary);margin-bottom:8px;"></div>
-        <button class="icon-pill" style="align-self:center;margin-bottom:8px;" onclick="toggleWuduEvidence()">📖 عرض الدليل من القرآن والسنة</button>
-        <div id="w-evidence" class="evidence-box" style="display:none;"></div>
+      <div class="filter-bar" style="grid-template-columns:1fr 1fr;margin-bottom:10px;">
+        <button id="wt-steps" class="filter-btn active" onclick="setWuduTab('steps')">الخطوات المصورة</button>
+        <button id="wt-rules" class="filter-btn" onclick="setWuduTab('rules')">الفرائض والسنن</button>
       </div>
-      <button id="w-action-btn" class="gold-btn" style="margin-top:12px;" onclick="tapWuduWash()">تم — الخطوة التالية</button>
+
+      <div id="wudu-steps-pane" style="flex:1;display:flex;flex-direction:column;">
+        <div class="row" style="margin-bottom:8px;">
+          <div id="wudu-bars" class="step-bars" style="flex:1;margin:0;"></div>
+          <button id="w-auto-btn" class="icon-pill" onclick="toggleWuduAuto()">▶ عرض تلقائي</button>
+        </div>
+        <div style="background:#FAF6EB;border:2px solid var(--gold);border-radius:22px;padding:13px;flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;overflow-y:auto;">
+          <div class="row" style="width:100%;margin-bottom:8px;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div id="w-step-num" style="width:32px;height:32px;border-radius:50%;background:#0D261E;color:#EBD27E;border:1.5px solid #D4AF37;display:flex;align-items:center;justify-content:center;font-weight:800;">١</div>
+              <span id="w-count-pill" style="padding:3px 9px;border-radius:10px;background:#EDE3CC;color:#3E3626;font-size:11.5px;font-weight:700;">٣ مرات</span>
+            </div>
+            <span id="w-ruling-badge" style="padding:4px 10px;border-radius:11px;font-size:11px;font-weight:800;background:#0D261E;color:#EBD27E;">فرض واجب</span>
+          </div>
+          <img id="w-img" src="/assets/images/wudu/step_1.jpg" style="width:190px;height:190px;border-radius:16px;object-fit:cover;" />
+          <div id="w-title" style="font-size:18.5px;font-weight:800;color:#0D261E;margin-top:10px;"></div>
+          <div id="w-desc" style="font-size:13.5px;line-height:1.65;color:#23201A;margin:6px 0 10px;"></div>
+          <div id="w-tip" style="width:100%;padding:9px 10px;border-radius:12px;background:#F5E9C8;border:1px solid #D4AF37;color:#4A3808;font-size:12px;font-weight:600;line-height:1.5;margin-bottom:6px;text-align:right;"></div>
+          <div id="w-evidence" style="width:100%;padding:9px 10px;border-radius:12px;background:#ECE3CE;color:#3E3626;font-size:11.5px;line-height:1.5;text-align:right;"></div>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <button class="outline-btn" onclick="stepWudu(-1)">→ الخطوة السابقة</button>
+          <button class="gold-btn" onclick="stepWudu(1)">الخطوة التالية ←</button>
+        </div>
+      </div>
+
+      <div id="wudu-rules-pane" style="display:none;flex:1;overflow-y:auto;">
+        <div class="card" style="border-color:var(--gold);">
+          <div style="font-size:15.5px;font-weight:800;color:var(--gold-soft);margin-bottom:6px;">فرائض وواجبات الوضوء (٦ أركان)</div>
+          <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.8;">
+            • النية بالقلب قبل البدء<br/>
+            • غسل الوجه كاملاً (مرة)<br/>
+            • غسل اليدين إلى المرفقين (مرة)<br/>
+            • مسح الرأس (مرة واحدة)<br/>
+            • غسل الرجلين إلى الكعبين (مرة)<br/>
+            • الترتيب والموالاة
+          </div>
+        </div>
+        <div class="card" style="border-color:#43A080;">
+          <div style="font-size:15.5px;font-weight:800;color:#7BE0BC;margin-bottom:6px;">سنن الوضوء المستحبة (٨ سنن)</div>
+          <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.8;">
+            • التسمية («بسم الله») في البداية<br/>
+            • غسل الكفين ثلاثاً قبل البدء<br/>
+            • المضمضة والاستنشاق ثلاثاً<br/>
+            • التثليث (غسل كل عضو ٣ مرات)<br/>
+            • التيامن (البدء باليمين قبل اليسار)<br/>
+            • تخليل الأصابع واللحية<br/>
+            • مسح الأذنين مرة واحدة<br/>
+            • الدعاء بعد الوضوء
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- دليل سجود السهو -->
@@ -498,6 +548,20 @@
       </div>
     </div>
 
+    <!-- نافذة تأكيد إتمام قراءة الصفحة (تظهر عند الضغط المطوّل على صفحة المصحف) -->
+    <div id="complete-modal" class="confirm-modal">
+      <div class="confirm-box">
+        <div id="cm-title" style="font-size:17px;font-weight:800;color:var(--gold-soft);margin-bottom:8px;">هل أتممت قراءة صفحة ٢٩٩؟</div>
+        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;line-height:1.55;">
+          عند اختيار «نعم» ستتحول الصفحة للون الأخضر وتُخصم تلقائياً من وردك اليومي.
+        </div>
+        <div class="row">
+          <button class="outline-btn" onclick="closeCompleteModal()">لا</button>
+          <button class="gold-btn" onclick="confirmCompletePage()">نعم، أتممتها ✓</button>
+        </div>
+      </div>
+    </div>
+
     <!-- الشريط السفلي -->
     <nav class="bottom-nav">
       <button class="nav-item active" onclick="switchTab('prayer', this)"><span class="nav-icon">🕌</span><span>الصلاة</span></button>
@@ -528,24 +592,50 @@
       if (btn) btn.classList.add('active');
     }
 
-    // Authentic Full-Screen Madani Mushaf (Sheikh Uthman Taha calligraphy) + 3D Flip + Wird tint
+    // Authentic Full-Screen Madani Mushaf + 3D Flip + Wird tint + Long-Press to Mark Green & Deduct from Wird
     const mushafPages = [
-      { num: 299, surah: 'سورة الكهف', juz: 15, inWird: true,  img: 'https://files.quran.app/hafs/madani/width_1024/page299.png' },
-      { num: 300, surah: 'سورة الكهف', juz: 15, inWird: true,  img: 'https://files.quran.app/hafs/madani/width_1024/page300.png' },
-      { num: 301, surah: 'سورة الكهف', juz: 16, inWird: false, img: 'https://files.quran.app/hafs/madani/width_1024/page301.png' }
+      { num: 299, surah: 'سورة الكهف', juz: 15, inWird: true,  done: false, img: 'https://files.quran.app/hafs/madani/width_1024/page299.png' },
+      { num: 300, surah: 'سورة الكهف', juz: 15, inWird: true,  done: false, img: 'https://files.quran.app/hafs/madani/width_1024/page300.png' },
+      { num: 301, surah: 'سورة الكهف', juz: 16, inWird: false, done: false, img: 'https://files.quran.app/hafs/madani/width_1024/page301.png' }
     ];
-    let curPageIdx = 0;
+    let curPageIdx = 0, longPressTimer = null;
     function renderMushaf() {
       const p = mushafPages[curPageIdx];
       const paper = document.getElementById('mushaf-paper');
       const sec = document.getElementById('tab-quran');
-      paper.classList.toggle('wird-page', p.inWird);
-      sec.classList.toggle('wird-bg', p.inWird);
+      paper.classList.toggle('wird-page', p.inWird && !p.done);
+      paper.classList.toggle('done-page', p.done);
+      sec.classList.toggle('wird-bg', p.inWird && !p.done);
+      sec.classList.toggle('done-bg', p.done);
       document.getElementById('m-surah-top').textContent = p.surah;
       document.getElementById('m-juz-top').textContent = 'الجزء ' + toAr(p.juz);
-      document.getElementById('m-wird-badge').style.display = p.inWird ? 'inline-block' : 'none';
+      const badge = document.getElementById('m-wird-badge');
+      if (p.done) {
+        badge.style.display = 'inline-block';
+        badge.textContent = 'تمت القراءة ✓';
+        badge.style.background = '#C5E8D0';
+        badge.style.color = '#145335';
+        badge.style.borderColor = '#2B8A5E';
+      } else if (p.inWird) {
+        const rem = mushafPages.filter(x => x.inWird && !x.done).length;
+        badge.style.display = 'inline-block';
+        badge.textContent = `ورد اليوم • متبقي ${toAr(rem)}`;
+        badge.style.background = '#F3DFA6';
+        badge.style.color = '#5D460B';
+        badge.style.borderColor = '#D4AF37';
+      } else {
+        badge.style.display = 'none';
+      }
       document.getElementById('m-img').src = p.img;
       document.getElementById('m-footer').textContent = `﴿ ${toAr(p.num)} ﴾`;
+    }
+    function closeCompleteModal() {
+      document.getElementById('complete-modal').classList.remove('open');
+    }
+    function confirmCompletePage() {
+      mushafPages[curPageIdx].done = true;
+      closeCompleteModal();
+      renderMushaf();
     }
     // Real finger/mouse-drag 3D page turn (follows every pixel of your finger!)
     const stage = document.getElementById('mushaf-stage');
@@ -554,14 +644,24 @@
     let dragStartX = null, dragDx = 0;
 
     stage.addEventListener('pointerdown', e => {
+      if (e.target && e.target.id === 'silk-ribbon') return;
       dragStartX = e.clientX;
       dragDx = 0;
       paperEl.classList.remove('smooth');
       stage.setPointerCapture(e.pointerId);
+      clearTimeout(longPressTimer);
+      longPressTimer = setTimeout(() => {
+        if (Math.abs(dragDx) < 12) {
+          dragStartX = null;
+          document.getElementById('cm-title').textContent = `هل أتممت قراءة صفحة ${toAr(mushafPages[curPageIdx].num)}؟`;
+          document.getElementById('complete-modal').classList.add('open');
+        }
+      }, 520);
     });
     stage.addEventListener('pointermove', e => {
       if (dragStartX === null) return;
       dragDx = e.clientX - dragStartX;
+      if (Math.abs(dragDx) > 12) clearTimeout(longPressTimer);
       const w = stage.clientWidth || 380;
       const ratio = Math.max(-1, Math.min(1, dragDx / w));
       // سحب لليمين يقلب للصفحة التالية في المصحف العربي (أو لليسار للسابقة)
@@ -574,6 +674,7 @@
         : 'linear-gradient(90deg, rgba(0,0,0,0.34), transparent 55%)';
     });
     function endDrag() {
+      clearTimeout(longPressTimer);
       if (dragStartX === null) return;
       const w = stage.clientWidth || 380;
       const ratio = dragDx / w;
@@ -764,20 +865,55 @@
     }
     setDashFilter('week');
 
-    // Interactive Animated Wudu Walkthrough
+    let ribbonOn = true;
+    function toggleRibbon() {
+      ribbonOn = !ribbonOn;
+      const el = document.getElementById('silk-ribbon');
+      el.style.height = ribbonOn ? '68px' : '28px';
+      el.style.opacity = ribbonOn ? '1' : '0.32';
+    }
+
+    // Visual Wudu Guide (watched before Wudu — clear static illustration, rich explanation, tips, evidence + Auto-Play)
     const wuduSteps = [
-      { icon: '🤍', repeats: 1, title: 'النية والتسمية', desc: 'تنوي الوضوء بقلبك ثم تقول: «بسم الله».', ev: 'قال ﷺ: «إنما الأعمال بالنيات» (متفق عليه).' },
-      { icon: '🤲', repeats: 3, title: 'غسل الكفين', desc: 'اغسل كفيك إلى الرسغين ثلاث مرات مع تخليل الأصابع.', ev: 'حديث عثمان رضي الله عنه: «فغسل كفيه ثلاث مرات» (متفق عليه).' },
-      { icon: '💧', repeats: 3, title: 'المضمضة والاستنشاق', desc: 'تمضمض واستنشق الماء ثم استنثره باليسرى ثلاث مرات.', ev: 'حديث عثمان رضي الله عنه: «ثم تمضمض واستنشق واستنثر» (متفق عليه).' },
-      { icon: '✨', repeats: 3, title: 'غسل الوجه', desc: 'اغسل وجهك كاملاً من منبت الشعر إلى الذقن ثلاث مرات.', ev: '﴿فَاغْسِلُوا وُجُوهَكُمْ﴾ (المائدة: ٦).' },
-      { icon: '🖐️', repeats: 3, title: 'غسل اليدين إلى المرفقين', desc: 'اغسل اليد اليمنى مع المرفق ثلاثاً ثم اليسرى كذلك.', ev: '﴿وَأَيْدِيَكُمْ إِلَى الْمَرَافِقِ﴾ (المائدة: ٦).' },
-      { icon: '🌊', repeats: 1, title: 'مسح الرأس والأذنين', desc: 'امسح رأسك مرة واحدة مقبلاً ومدبراً ثم امسح أذنيك.', ev: '﴿وَامْسَحُوا بِرُءُوسِكُمْ﴾ (المائدة: ٦).' },
-      { icon: '🦶', repeats: 3, title: 'غسل الرجلين إلى الكعبين', desc: 'اغسل الرجل اليمنى إلى الكعبين ثلاثاً ثم اليسرى.', ev: '﴿وَأَرْجُلَكُمْ إِلَى الْكَعْبَيْنِ﴾ (المائدة: ٦).' },
-      { icon: '🌟', repeats: 1, title: 'الدعاء بعد الوضوء', desc: '«أشهد أن لا إله إلا الله وحده لا شريك له، وأشهد أن محمداً عبده ورسوله».', ev: 'رواه مسلم: «إلا فُتحت له أبواب الجنة الثمانية».' }
+      { img: '/assets/images/wudu/step_1.jpg', fard: false, count: '٣ مرات', title: 'النية والتسمية وغسل الكفين', desc: 'تستحضر نية الوضوء في قلبك، وتقول «بسم الله»، وتغسل كفيك إلى الرسغين ثلاث مرات مع تخليل ما بين الأصابع.', tip: 'تنبيه: النية محلها القلب وهي فرض، أما التسمية وغسل الكفين في البداية فسُنّة.', ev: 'قال ﷺ: «إنما الأعمال بالنيات»، وحديث عثمان: «فغسل كفيه ثلاث مرات» (متفق عليه).' },
+      { img: '/assets/images/wudu/step_2.jpg', fard: false, count: '٣ مرات', title: 'المضمضة والاستنشاق والاستنثار', desc: 'تأخذ ماءً باليمنى فتتمضمض به، وتستنشق الماء في أنفك ثم تستنثره باليسرى ثلاث مرات.', tip: 'تنبيه: يُسنّ المبالغة في الاستنشاق إلا للصائم فيستنشق برفق.', ev: 'حديث عثمان رضي الله عنه: «ثم تمضمض واستنشق واستنثر ثلاث مرات» (متفق عليه).' },
+      { img: '/assets/images/wudu/step_3.jpg', fard: true,  count: '٣ مرات (الأولى فرض)', title: 'غسل الوجه كاملاً', desc: 'من منبت شعر الرأس المعتاد إلى أسفل الذقن طولاً، ومن الأذن إلى الأذن عرضاً، مع تخليل اللحية الكثيفة.', tip: 'خطأ شائع: ترك جوانب الوجه أمام الأذنين أو أسفل الذقن جافاً يبطل الوضوء.', ev: '﴿إِذَا قُمْتُمْ إِلَى الصَّلَاةِ فَاغْسِلُوا وُجُوهَكُمْ﴾ (المائدة: ٦).' },
+      { img: '/assets/images/wudu/step_4.jpg', fard: true,  count: '٣ مرات (الأولى فرض)', title: 'غسل اليدين إلى المرفقين', desc: 'تبدأ باليد اليمنى من أطراف الأصابع حتى تشمل المرفق بالكامل ثلاث مرات، ثم اليسرى كذلك.', tip: 'خطأ شائع: نسيان إدخال المرفق (الكوع) بالكامل في الغسل أو وجود ساعة ضيقة تمنع الماء.', ev: '﴿وَأَيْدِيَكُمْ إِلَى الْمَرَافِقِ﴾ (المائدة: ٦).' },
+      { img: '/assets/images/wudu/step_5.jpg', fard: true,  count: 'مرة واحدة فقط', title: 'مسح الرأس', desc: 'تبلّ يديك وتمسح رأسك من المقدّم عند الجبهة حتى القفا ثم تعيدهما للمقدّم — كل ذلك مرة واحدة.', tip: 'تنبيه مهم: الرأس يُمسح مرة واحدة فقط ولا يُكرر ثلاث مرات.', ev: '﴿وَامْسَحُوا بِرُءُوسِكُمْ﴾، وحديث عبد الله بن زيد (متفق عليه).' },
+      { img: '/assets/images/wudu/step_6.jpg', fard: false, count: 'مرة واحدة', title: 'مسح الأذنين', desc: 'ببقية ماء مسح الرأس تمسح باطن الأذنين بالسبابتين وظاهرهما بالإبهامين مرة واحدة.', tip: 'تنبيه: لا تحتاج لماء جديد للأذنين، بل ببقية ماء مسح الرأس.', ev: 'حديث ابن عباس: «ومسح برأسه وأذنيه ظاهرهما وباطنهما» (الترمذي).' },
+      { img: '/assets/images/wudu/step_7.jpg', fard: true,  count: '٣ مرات (الأولى فرض)', title: 'غسل الرجلين إلى الكعبين', desc: 'تغسل الرجل اليمنى مع تخليل الأصابع حتى يشمل الماء الكعبين ومؤخرة القدم (العَقِب) ثلاثاً ثم اليسرى.', tip: 'خطأ شائع: إهمال مؤخرة القدم (العَقِب)؛ قال ﷺ: «ويلٌ للأعقاب من النار».', ev: '﴿وَأَرْجُلَكُمْ إِلَى الْكَعْبَيْنِ﴾ (المائدة: ٦).' },
+      { img: '/assets/images/wudu/step_8.jpg', fard: false, count: 'مرة واحدة', title: 'الدعاء بعد الفراغ من الوضوء', desc: '«أشهد أن لا إله إلا الله وحده لا شريك له، وأشهد أن محمداً عبده ورسوله، اللهم اجعلني من التوابين واجعلني من المتطهرين».', tip: 'فضل عظيم: تُفتح لقائله أبواب الجنة الثمانية يدخل من أيها شاء.', ev: 'رواه مسلم والترمذي عن عمر بن الخطاب رضي الله عنه.' }
     ];
-    let wIdx = 0, wDone = 0;
+    let wIdx = 0, wAutoTimer = null;
+    function stopWuduAuto() {
+      if (wAutoTimer) { clearInterval(wAutoTimer); wAutoTimer = null; }
+      const btn = document.getElementById('w-auto-btn');
+      if (btn) btn.textContent = '▶ عرض تلقائي';
+    }
+    function toggleWuduAuto() {
+      if (wAutoTimer) { stopWuduAuto(); return; }
+      document.getElementById('w-auto-btn').textContent = '⏸ إيقاف';
+      wAutoTimer = setInterval(() => {
+        wIdx = (wIdx + 1) % wuduSteps.length;
+        renderWudu();
+        if (wIdx === wuduSteps.length - 1) setTimeout(stopWuduAuto, 4500);
+      }, 4500);
+    }
+    function stepWudu(dir) {
+      stopWuduAuto();
+      const next = wIdx + dir;
+      if (next >= 0 && next < wuduSteps.length) { wIdx = next; renderWudu(); }
+    }
+    function setWuduTab(tab) {
+      stopWuduAuto();
+      document.getElementById('wt-steps').classList.toggle('active', tab === 'steps');
+      document.getElementById('wt-rules').classList.toggle('active', tab === 'rules');
+      document.getElementById('wudu-steps-pane').style.display = tab === 'steps' ? 'flex' : 'none';
+      document.getElementById('wudu-rules-pane').style.display = tab === 'rules' ? 'block' : 'none';
+    }
     function openWuduInteractive() {
-      wIdx = 0; wDone = 0;
+      wIdx = 0;
+      setWuduTab('steps');
       renderWudu();
       openOverlay('overlay-wudu');
     }
@@ -788,28 +924,20 @@
       wuduSteps.forEach((_, i) => {
         const b = document.createElement('div');
         b.className = 'step-bar' + (i === wIdx ? ' active' : i < wIdx ? ' done' : '');
-        b.onclick = () => { wIdx = i; wDone = 0; renderWudu(); };
+        b.onclick = () => { stopWuduAuto(); wIdx = i; renderWudu(); };
         bars.appendChild(b);
       });
-      document.getElementById('w-step-num').textContent = `الخطوة ${toAr(wIdx + 1)} من ${toAr(wuduSteps.length)}`;
+      document.getElementById('w-step-num').textContent = toAr(wIdx + 1);
+      document.getElementById('w-count-pill').textContent = s.count;
+      const badge = document.getElementById('w-ruling-badge');
+      badge.textContent = s.fard ? 'فرض واجب' : 'سُنّة نبوية';
+      badge.style.background = s.fard ? '#0D261E' : '#E3F2EC';
+      badge.style.color = s.fard ? '#EBD27E' : '#134535';
+      document.getElementById('w-img').src = s.img;
       document.getElementById('w-title').textContent = s.title;
-      document.getElementById('w-icon').textContent = s.icon;
       document.getElementById('w-desc').textContent = s.desc;
+      document.getElementById('w-tip').textContent = s.tip;
       document.getElementById('w-evidence').textContent = 'الدليل: ' + s.ev;
-      document.getElementById('w-evidence').style.display = 'none';
-      const dots = document.getElementById('w-wash-dots');
-      dots.innerHTML = '';
-      if (s.repeats > 1) {
-        for (let i = 0; i < s.repeats; i++) {
-          const d = document.createElement('div');
-          d.className = 'wash-dot' + (i < wDone ? ' done' : '');
-          d.textContent = toAr(i + 1);
-          dots.appendChild(d);
-        }
-      }
-      document.getElementById('w-action-btn').textContent = s.repeats > 1
-        ? `اضغط بعد كل غسلة (${toAr(wDone)} / ${toAr(s.repeats)})`
-        : (wIdx < wuduSteps.length - 1 ? 'تم — الخطوة التالية' : 'تقبّل الله • إنهاء الوضوء');
     }
     function toggleWuduEvidence() {
       const el = document.getElementById('w-evidence');

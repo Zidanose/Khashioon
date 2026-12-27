@@ -42,6 +42,10 @@ Future<void> main() async {
     controller: prayerTimesController,
     isArabic: settingsController.settings.languageCode == 'ar',
   );
+  await AdhanNotificationService.scheduleDailyWirdReminder(
+    wirdController: wirdController,
+    isArabic: settingsController.settings.languageCode == 'ar',
+  );
 
   runApp(
     FathakkirApp(

@@ -3,6 +3,7 @@ import 'package:quran/quran.dart' as quran;
 
 import '../core/l10n/app_strings.dart';
 import '../core/theme/app_theme.dart';
+import '../services/adhan_notification_service.dart';
 import '../services/settings_service.dart';
 import '../services/wird_and_stats_service.dart';
 import 'khatmah_dua_screen.dart';
@@ -47,10 +48,12 @@ class _QuranScreenState extends State<QuranScreen> {
   void _showWirdSetupSheet(bool isArabic, bool useArDigits) {
     var active = widget.wirdController.wirdActive;
     var days = widget.wirdController.targetDays;
+    var reminderHour = widget.wirdController.reminderHour;
 
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.emeraldSurface,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -59,6 +62,12 @@ class _QuranScreenState extends State<QuranScreen> {
           builder: (ctx, setSheet) {
             final perDay = (604 / days).ceil();
             final f = (int n) => formatArabicNumber(n, useArabicDigits: useArDigits);
+            final reminderOptions = <(int, String)>[
+              (18, isArabic ? '٦ مساءً' : '6 PM'),
+              (20, isArabic ? '٨ مساءً' : '8 PM'),
+              (21, isArabic ? '٩ مساءً' : '9 PM'),
+              (22, isArabic ? '١٠ مساءً' : '10 PM'),
+            ];
             return SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
@@ -78,18 +87,20 @@ class _QuranScreenState extends State<QuranScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      isArabic ? 'إعداد الورد اليومي والختمة' : 'Daily Wird & Khatmah Plan',
+                      isArabic ? 'خطة الختمة والورد اليومي' : 'Khatmah & Daily Wird Plan',
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: AppColors.goldSoft,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(
-                        isArabic ? 'تفعيل تمييز صفحات الورد اليومي' : 'Highlight Today\'s Wird Pages',
+                        isArabic
+                            ? 'تفعيل الورد وتنبيه التأخير اليومي'
+                            : 'Enable Wird & Late-Day Reminder',
                         style: const TextStyle(color: AppColors.textPrimary, fontSize: 14.5),
                       ),
                       value: active,
@@ -98,11 +109,11 @@ class _QuranScreenState extends State<QuranScreen> {
                     const SizedBox(height: 8),
                     Text(
                       isArabic
-                          ? 'مدة الختمة: ${f(days)} يوماً (${f(perDay)} صفحة يومياً)'
-                          : 'Khatmah duration: $days days ($perDay pages/day)',
+                          ? 'تختم المصحف في ${f(days)} يوماً ← تقرأ ${f(perDay)} صفحة يومياً'
+                          : 'Finish Quran in $days days → $perDay pages/day',
                       style: const TextStyle(
                         fontSize: 14.5,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                         color: AppColors.goldSoft,
                       ),
                     ),
@@ -133,6 +144,36 @@ class _QuranScreenState extends State<QuranScreen> {
                         );
                       }).toList(),
                     ),
+                    const SizedBox(height: 14),
+                    Text(
+                      isArabic
+                          ? 'وقت إشعار التذكير إذا تأخرت عن ورد اليوم:'
+                          : 'Reminder time if today\'s Wird isn\'t finished:',
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      children: reminderOptions.map((opt) {
+                        final sel = reminderHour == opt.$1;
+                        return ChoiceChip(
+                          label: Text(opt.$2),
+                          selected: sel,
+                          showCheckmark: false,
+                          selectedColor: AppColors.gold,
+                          backgroundColor: AppColors.emeraldCard,
+                          labelStyle: TextStyle(
+                            color: sel ? AppColors.emeraldDeep : AppColors.textSecondary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          onSelected: (_) => setSheet(() => reminderHour = opt.$1),
+                        );
+                      }).toList(),
+                    ),
                     const SizedBox(height: 16),
                     SizedBox(
                       width: double.infinity,
@@ -146,14 +187,21 @@ class _QuranScreenState extends State<QuranScreen> {
                           ),
                         ),
                         onPressed: () async {
+                          await AdhanNotificationService.requestPermissions();
                           await widget.wirdController.configureWird(
                             active: active,
                             targetDays: days,
+                            reminderHour: reminderHour,
+                            reminderMinute: 0,
+                          );
+                          await AdhanNotificationService.scheduleDailyWirdReminder(
+                            wirdController: widget.wirdController,
+                            isArabic: isArabic,
                           );
                           if (ctx.mounted) Navigator.of(ctx).pop();
                         },
                         child: Text(
-                          isArabic ? 'حفظ خطة الورد' : 'Save Wird Plan',
+                          isArabic ? 'حفظ خطة الورد والتنبيه' : 'Save Wird Plan & Reminder',
                           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
                         ),
                       ),
@@ -267,10 +315,10 @@ class _QuranScreenState extends State<QuranScreen> {
                             const SizedBox(height: 6),
                             Text(
                               isArabic
-                                  ? 'اقرأ اليوم من صفحة ${f(wc.todayStartPage)} إلى صفحة ${f(wc.todayEndPage)} • وصلت لصفحة ${f(wc.currentPage)}'
-                                  : 'Today: Page ${wc.todayStartPage}–${wc.todayEndPage} • Currently on page ${wc.currentPage}',
+                                  ? 'ورد اليوم: ص ${f(wc.todayStartPage)}–${f(wc.todayEndPage)} • متبقي ${f(wc.todayRemainingPages)} صفحة (اضغط مطوّلاً على الصفحة لإتمامها)'
+                                  : 'Today: p.${wc.todayStartPage}–${wc.todayEndPage} • ${wc.todayRemainingPages} left (long-press page to complete)',
                               style: const TextStyle(
-                                fontSize: 13,
+                                fontSize: 12.5,
                                 color: AppColors.textSecondary,
                               ),
                             ),
