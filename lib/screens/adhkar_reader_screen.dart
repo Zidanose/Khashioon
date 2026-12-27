@@ -124,6 +124,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
         return strings.adhkarMorning;
       case AdhkarCategory.evening:
         return strings.adhkarEvening;
+      case AdhkarCategory.sleep:
+        return strings.adhkarSleep;
     }
   }
 

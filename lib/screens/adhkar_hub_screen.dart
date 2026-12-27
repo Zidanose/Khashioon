@@ -250,6 +250,13 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
             ),
             const SizedBox(height: 12),
             _AdhkarHubCard(
+              icon: Icons.bedtime_outlined,
+              title: strings.adhkarSleep,
+              subtitle: strings.adhkarSleepSub,
+              onTap: () => _openCategory(context, AdhkarCategory.sleep),
+            ),
+            const SizedBox(height: 12),
+            _AdhkarHubCard(
               icon: Icons.fingerprint_rounded,
               title: strings.tasbeehTitle,
               subtitle: strings.tasbeehSub,

@@ -431,6 +431,10 @@ class AppStrings {
   String get adhkarEveningSub => isArabic
       ? 'حصن المسلم عند المساء مع الترديد الصوتي'
       : 'Daily evening remembrance with voice repeat mode';
+  String get adhkarSleep => isArabic ? 'أذكار النوم' : 'Sleep Adhkar';
+  String get adhkarSleepSub => isArabic
+      ? 'آية الكرسي، المعوذات، أواخر البقرة، وأدعية النوم الصحيحة'
+      : 'Ayat al-Kursi, Mu\'awwidhat, Al-Baqarah ending & sleep duas';
   String get tasbeehTitle => isArabic ? 'السبحة والتسبيح' : 'Tasbeeh Counter';
   String get tasbeehSub => isArabic
       ? 'سبحة هادئة بأهداف ٣٣ و ٩٩ و ١٠٠ ومجموع يومي'

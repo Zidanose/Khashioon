@@ -2,6 +2,7 @@ enum AdhkarCategory {
   afterPrayer,
   morning,
   evening,
+  sleep,
 }
 
 class DhikrItem {
@@ -56,6 +57,8 @@ List<DhikrItem> adhkarForCategory(AdhkarCategory category) {
       return kMorningAdhkar;
     case AdhkarCategory.evening:
       return kEveningAdhkar;
+    case AdhkarCategory.sleep:
+      return kSleepAdhkar;
   }
 }
 
@@ -387,5 +390,90 @@ const List<DhikrItem> kEveningAdhkar = [
     sourceEn: 'At-Tabarani',
     textAr: 'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ.',
     translationEn: 'O Allah, send peace and blessings upon our Prophet Muhammad.',
+  ),
+];
+
+const List<DhikrItem> kSleepAdhkar = [
+  _kAyatAlKursi,
+  _kIkhlas,
+  _kFalaq,
+  _kNas,
+  DhikrItem(
+    id: 'sl_baqarah_end',
+    isQuran: true,
+    count: 1,
+    sourceAr: 'أواخر سورة البقرة (285–286)',
+    sourceEn: 'Last 2 Ayahs of Surah Al-Baqarah',
+    textAr:
+        'آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ وَالْمُؤْمِنُونَ ۚ كُلٌّ آمَنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِ ۚ وَقَالُوا سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ ۝ لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَا إِن نَّسِينَا أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَا إِصْرًا كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِ ۖ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا ۚ أَنتَ مَوْلَانَا فَانصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ.',
+    translationEn:
+        'The Messenger has believed in what was revealed to him from his Lord, and so have the believers...',
+  ),
+  DhikrItem(
+    id: 'sl_bismika_rabbi',
+    count: 1,
+    sourceAr: 'متفق عليه',
+    sourceEn: 'Al-Bukhari & Muslim',
+    textAr:
+        'بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، فَإِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ.',
+    translationEn:
+        'In Your name my Lord, I lie down and in Your name I rise; if You take my soul then have mercy on it, and if You return it then protect it as You protect Your righteous servants.',
+  ),
+  DhikrItem(
+    id: 'sl_khalaqta',
+    count: 1,
+    sourceAr: 'رواه مسلم',
+    sourceEn: 'Sahih Muslim',
+    textAr:
+        'اللَّهُمَّ إِنَّكَ خَلَقْتَ نَفْسِي وَأَنْتَ تَوَفَّاهَا لَكَ مَمَاتُهَا وَمَحْيَاهَا، إِنْ أَحْيَيْتَهَا فَاحْفَظْهَا، وَإِنْ أَمَتَّهَا فَاغْفِرْ لَهَا. اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ.',
+    translationEn:
+        'O Allah, You created my soul and You take it; to You belong its death and life. If You keep it alive protect it, and if You cause it to die forgive it. O Allah, I ask You for well-being.',
+  ),
+  DhikrItem(
+    id: 'sl_qini',
+    count: 3,
+    sourceAr: 'رواه أبو داود والترمذي',
+    sourceEn: 'Abu Dawud & At-Tirmidhi',
+    textAr: 'اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ.',
+    translationEn:
+        'O Allah, protect me from Your punishment on the Day You resurrect Your servants.',
+  ),
+  DhikrItem(
+    id: 'sl_amutu',
+    count: 1,
+    sourceAr: 'رواه البخاري',
+    sourceEn: 'Sahih Al-Bukhari',
+    textAr: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.',
+    translationEn: 'In Your name, O Allah, I die and I live.',
+  ),
+  DhikrItem(
+    id: 'sl_atamana',
+    count: 1,
+    sourceAr: 'رواه مسلم',
+    sourceEn: 'Sahih Muslim',
+    textAr:
+        'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا، وَكَفَانَا وَآوَانَا، فَكَمْ مِمَّنْ لَا كَافِيَ لَهُ وَلَا مُؤْوِيَ.',
+    translationEn:
+        'All praise is due to Allah who fed us, gave us drink, sufficed us, and sheltered us; how many have none to suffice or shelter them.',
+  ),
+  DhikrItem(
+    id: 'sl_alimal_ghayb',
+    count: 1,
+    sourceAr: 'رواه الترمذي وأبو داود',
+    sourceEn: 'At-Tirmidhi & Abu Dawud',
+    textAr:
+        'اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءًا أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ.',
+    translationEn:
+        'O Allah, Knower of the unseen and the seen, Creator of the heavens and the earth, I seek refuge in You from the evil of myself and from the evil of Satan.',
+  ),
+  DhikrItem(
+    id: 'sl_aslamtu',
+    count: 1,
+    sourceAr: 'متفق عليه',
+    sourceEn: 'Al-Bukhari & Muslim',
+    textAr:
+        'اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَوَجَّهْتُ وَجْهِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لَا مَلْجَأَ وَلَا مَنْجَا مِنْكَ إِلَّا إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ.',
+    translationEn:
+        'O Allah, I have submitted myself to You, entrusted my affair to You, turned my face to You, and relied upon You in hope and fear; there is no refuge from You except with You.',
   ),
 ];
