@@ -90,25 +90,25 @@ class AdhanVoiceOption {
 
 const List<AdhanVoiceOption> kAdhanVoices = [
   AdhanVoiceOption(
-    id: 'adhan_haram',
-    nameAr: 'أذان الحرم (صوت شجي)',
-    nameEn: 'Haram Adhan (Melodic)',
-    assetPath: 'audio/adhan_haram.mp3',
-    rawResourceName: 'adhan_haram',
+    id: 'adhan_naqshabandi',
+    nameAr: 'الشيخ سيد النقشبندي',
+    nameEn: 'Sheikh Sayed El-Naqshabandi',
+    assetPath: 'audio/adhan_naqshabandi.mp3',
+    rawResourceName: 'adhan_naqshabandi',
   ),
   AdhanVoiceOption(
-    id: 'adhan_classic',
-    nameAr: 'أذان تقليدي واضح',
-    nameEn: 'Classic Full Adhan',
-    assetPath: 'audio/adhan_classic.mp3',
-    rawResourceName: 'adhan_classic',
+    id: 'adhan_makkah',
+    nameAr: 'أذان الحرم المكي (مكة المكرمة)',
+    nameEn: 'Masjid Al-Haram Adhan (Makkah)',
+    assetPath: 'audio/adhan_makkah.mp3',
+    rawResourceName: 'adhan_makkah',
   ),
   AdhanVoiceOption(
-    id: 'adhan_calm',
-    nameAr: 'أذان مختصر هادئ',
-    nameEn: 'Short Calm Adhan',
-    assetPath: 'audio/adhan_calm.mp3',
-    rawResourceName: 'adhan_calm',
+    id: 'adhan_abdulrahman',
+    nameAr: 'الشيخ عبد الرحمن مسعد',
+    nameEn: 'Sheikh Abdul Rahman Mossad',
+    assetPath: 'audio/adhan_abdulrahman.mp3',
+    rawResourceName: 'adhan_abdulrahman',
   ),
   AdhanVoiceOption(
     id: 'default_tone',
@@ -134,7 +134,7 @@ class PrayerTimesController extends ChangeNotifier {
   String _cityAr = 'القاهرة';
   String _cityEn = 'Cairo';
   String _methodKey = 'egyptian';
-  String _voiceId = 'adhan_haram';
+  String _voiceId = 'adhan_naqshabandi';
   bool _usingGps = false;
   bool _locating = false;
   String? _locationError;
@@ -173,7 +173,7 @@ class PrayerTimesController extends ChangeNotifier {
     _cityAr = prefs.getString(_kCityAr) ?? 'القاهرة';
     _cityEn = prefs.getString(_kCityEn) ?? 'Cairo';
     _methodKey = prefs.getString(_kMethod) ?? 'egyptian';
-    _voiceId = prefs.getString(_kVoice) ?? 'adhan_haram';
+    _voiceId = prefs.getString(_kVoice) ?? 'adhan_naqshabandi';
     _usingGps = prefs.getBool(_kUsingGps) ?? false;
     for (final key in _alertsEnabled.keys) {
       _alertsEnabled[key] = prefs.getBool('$_kAlertPrefix$key') ?? true;

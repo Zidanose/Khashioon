@@ -15,6 +15,8 @@ class AppSettings {
     this.dimScreen = true,
     this.useArabicDigits = true,
     this.simulationMode = false,
+    this.voiceDhikrEnabled = false,
+    this.voiceDhikrIntervalMinutes = 30,
   });
 
   /// لغة التطبيق: 'ar' للعربية أو 'en' للإنجليزية.
@@ -50,6 +52,12 @@ class AppSettings {
   /// إظهار زر محاكاة السجدة في شاشة الصلاة لتجربة التطبيق بدون مستشعر.
   final bool simulationMode;
 
+  /// تفعيل التذكير الصوتي في الخلفية («صلِّ على النبي» و«وحّد الله»).
+  final bool voiceDhikrEnabled;
+
+  /// الفاصل الزمني للتذكير الصوتي الخلفي بالدقائق (15 / 30 / 60 / 120).
+  final int voiceDhikrIntervalMinutes;
+
   AppSettings copyWith({
     String? languageCode,
     String? sensorMode,
@@ -62,6 +70,8 @@ class AppSettings {
     bool? dimScreen,
     bool? useArabicDigits,
     bool? simulationMode,
+    bool? voiceDhikrEnabled,
+    int? voiceDhikrIntervalMinutes,
   }) {
     return AppSettings(
       languageCode: languageCode ?? this.languageCode,
@@ -75,6 +85,9 @@ class AppSettings {
       dimScreen: dimScreen ?? this.dimScreen,
       useArabicDigits: useArabicDigits ?? this.useArabicDigits,
       simulationMode: simulationMode ?? this.simulationMode,
+      voiceDhikrEnabled: voiceDhikrEnabled ?? this.voiceDhikrEnabled,
+      voiceDhikrIntervalMinutes:
+          voiceDhikrIntervalMinutes ?? this.voiceDhikrIntervalMinutes,
     );
   }
 }
@@ -91,6 +104,8 @@ class SettingsController extends ChangeNotifier {
   static const _kDim = 'dim_screen';
   static const _kArabicDigits = 'use_arabic_digits';
   static const _kSimulation = 'simulation_mode';
+  static const _kVoiceDhikrEnabled = 'voice_dhikr_enabled';
+  static const _kVoiceDhikrInterval = 'voice_dhikr_interval_min';
 
   AppSettings _settings = const AppSettings();
   AppSettings get settings => _settings;
@@ -109,6 +124,8 @@ class SettingsController extends ChangeNotifier {
       dimScreen: prefs.getBool(_kDim) ?? true,
       useArabicDigits: prefs.getBool(_kArabicDigits) ?? true,
       simulationMode: prefs.getBool(_kSimulation) ?? false,
+      voiceDhikrEnabled: prefs.getBool(_kVoiceDhikrEnabled) ?? false,
+      voiceDhikrIntervalMinutes: prefs.getInt(_kVoiceDhikrInterval) ?? 30,
     );
     notifyListeners();
   }
@@ -134,6 +151,8 @@ class SettingsController extends ChangeNotifier {
       prefs.setBool(_kDim, next.dimScreen),
       prefs.setBool(_kArabicDigits, next.useArabicDigits),
       prefs.setBool(_kSimulation, next.simulationMode),
+      prefs.setBool(_kVoiceDhikrEnabled, next.voiceDhikrEnabled),
+      prefs.setInt(_kVoiceDhikrInterval, next.voiceDhikrIntervalMinutes),
     ]);
   }
 }

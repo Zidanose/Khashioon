@@ -5,7 +5,9 @@ import '../core/theme/app_theme.dart';
 import '../models/adhkar_data.dart';
 import '../models/prayer_preset.dart';
 import '../services/settings_service.dart';
+import '../services/wird_and_stats_service.dart';
 import 'adhkar_reader_screen.dart';
+import 'dashboard_screen.dart';
 import 'prayer_screen.dart';
 import 'settings_screen.dart';
 
@@ -13,9 +15,11 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     required this.settingsController,
+    this.wirdController,
   });
 
   final SettingsController settingsController;
+  final WirdAndStatsController? wirdController;
 
   Future<void> _onSelectPrayer(
     BuildContext context,
@@ -377,6 +381,26 @@ class HomeScreen extends StatelessWidget {
                         ),
                         Row(
                           children: [
+                            if (wirdController != null)
+                              IconButton(
+                                tooltip: strings.isArabic
+                                    ? 'إنجازي والدليل الشرعي'
+                                    : 'My Progress & Guides',
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => DashboardScreen(
+                                        settingsController: settingsController,
+                                        wirdController: wirdController!,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(
+                                  Icons.insights_rounded,
+                                  color: AppColors.goldSoft,
+                                ),
+                              ),
                             OutlinedButton(
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppColors.goldSoft,

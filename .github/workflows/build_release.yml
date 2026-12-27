@@ -88,6 +88,7 @@ jobs:
         run: |
           cp android/app/src/main/AndroidManifest.xml /tmp/custom_AndroidManifest.xml
           cp android/app/src/main/kotlin/com/khashioon/app/MainActivity.kt /tmp/custom_MainActivity.kt
+          cp android/app/src/main/kotlin/com/khashioon/app/VoiceDhikrReceiver.kt /tmp/custom_VoiceDhikrReceiver.kt
           rm -rf android ios
           flutter create . --org com.khashioon --project-name fathakkir --platforms=android,ios
           rm -f test/widget_test.dart
@@ -97,6 +98,7 @@ jobs:
           rm -rf android/app/src/main/kotlin
           mkdir -p android/app/src/main/kotlin/com/khashioon/app
           cp /tmp/custom_MainActivity.kt android/app/src/main/kotlin/com/khashioon/app/MainActivity.kt
+          cp /tmp/custom_VoiceDhikrReceiver.kt android/app/src/main/kotlin/com/khashioon/app/VoiceDhikrReceiver.kt
           python3 -c "
           import os, re
           for fname in ['android/app/build.gradle.kts', 'android/app/build.gradle']:

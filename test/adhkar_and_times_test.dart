@@ -1,5 +1,6 @@
 import 'package:fathakkir/models/adhkar_data.dart';
 import 'package:fathakkir/services/prayer_times_service.dart';
+import 'package:fathakkir/services/wird_and_stats_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran/quran.dart' as quran;
 
@@ -51,7 +52,7 @@ void main() {
       // Cairo Qibla is roughly southeast (~136 degrees)
       expect(controller.qiblaDirection, inInclusiveRange(130, 142));
       expect(kAdhanVoices.length, greaterThanOrEqualTo(3));
-      expect(controller.selectedVoice.id, 'adhan_haram');
+      expect(controller.selectedVoice.id, 'adhan_naqshabandi');
     });
 
     test('bundled offline Quran contains all 114 surahs', () {
@@ -59,6 +60,15 @@ void main() {
       expect(quran.getVerseCount(1), 7);
       expect(quran.getSurahNameArabic(1), isNotEmpty);
       expect(quran.getVerse(1, 1), isNotEmpty);
+      expect(quran.getPageData(1), isNotEmpty);
+    });
+
+    test('WirdAndStatsController computes daily page range and highlights correctly', () {
+      final wc = WirdAndStatsController();
+      expect(wc.pagesPerDay, 21); // ceil(604 / 30) = 21
+      expect(wc.isPageInTodayWird(1), isTrue);
+      expect(wc.isPageInTodayWird(21), isTrue);
+      expect(wc.isPageInTodayWird(22), isFalse);
     });
   });
 }

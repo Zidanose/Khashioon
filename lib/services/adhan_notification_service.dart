@@ -1,9 +1,36 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'prayer_times_service.dart';
+
+const List<String> _kPopupAdhkarAr = [
+  'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ.',
+  'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ.',
+  'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ.',
+  'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ.',
+  'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.',
+  'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ.',
+  'سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ.',
+  'حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.',
+  'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ.',
+  'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي.',
+];
+
+const List<String> _kPopupAdhkarEn = [
+  'SubhanAllahi wa bihamdihi, SubhanAllahil-Azim.',
+  'Astaghfirullaha al-Azim wa atubu ilayh.',
+  'Allahumma salli wa sallim ala Nabiyyina Muhammad.',
+  'La hawla wa la quwwata illa billah.',
+  'La ilaha illallahu wahdahu la sharika lah.',
+  'O Allah, help me to remember You, thank You, and worship You well.',
+  'SubhanAllah, Alhamdulillah, La ilaha illallah, Allahu Akbar.',
+  'HasbiyAllahu la ilaha illa Huwa, alayhi tawakkaltu.',
+  'Ya Hayyu Ya Qayyum, bi-rahmatika astaghith.',
+  'O Allah, You are Pardoning and love to pardon, so pardon me.',
+];
 
 /// خدمة جدولة تنبيهات الأذان محلياً على الجهاز بدون إنترنت.
 class AdhanNotificationService {
@@ -16,6 +43,13 @@ class AdhanNotificationService {
   static const _channelId = 'khashioon_adhan_channel';
   static const _channelName = 'مواقيت الصلاة والأذان';
   static const _channelDesc = 'تنبيهات دخول أوقات الصلوات الخمس';
+
+  static const _popupChannelId = 'khashioon_adhkar_popup_channel';
+  static const _popupChannelName = 'بوب أب الأذكار التلقائية';
+  static const _popupChannelDesc = 'تذكيرات منبثقة هادئة بالأذكار على شاشة الهاتف';
+
+  static const _kPopupEnabled = 'adhkar_popup_enabled';
+  static const _kPopupIntervalMin = 'adhkar_popup_interval_min';
 
   static Future<void> init() async {
     if (_initialized) return;
@@ -57,7 +91,9 @@ class AdhanNotificationService {
     try {
       await init();
       if (!_initialized) return;
-      await _plugin.cancelAll();
+      for (var cid = 100; cid < 120; cid++) {
+        await _plugin.cancel(cid);
+      }
 
       final now = DateTime.now();
       final days = [now, now.add(const Duration(days: 1))];
@@ -134,6 +170,113 @@ class AdhanNotificationService {
         return isArabic ? 'العشاء' : 'Isha';
       default:
         return key;
+    }
+  }
+
+  /// قراءة حالة بوب أب الأذكار الدورية على شاشة الهاتف.
+  static Future<({bool enabled, int intervalMinutes})> loadPopupSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+    return (
+      enabled: prefs.getBool(_kPopupEnabled) ?? false,
+      intervalMinutes: prefs.getInt(_kPopupIntervalMin) ?? 30,
+    );
+  }
+
+  /// حفظ وتفعيل/إيقاف بوب أب الأذكار الدورية (Heads-Up Popup) على شاشة الهاتف.
+  static Future<void> configureAdhkarPopups({
+    required bool enabled,
+    required int intervalMinutes,
+    required bool isArabic,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kPopupEnabled, enabled);
+    await prefs.setInt(_kPopupIntervalMin, intervalMinutes);
+
+    try {
+      await init();
+      if (!_initialized) return;
+
+      // إلغاء بوب أب الأذكار القديمة فقط (المعرّفات 300..335) دون المساس بالأذان
+      for (var id = 300; id < 336; id++) {
+        await _plugin.cancel(id);
+      }
+      if (!enabled) return;
+
+      await requestPermissions();
+
+      const details = NotificationDetails(
+        android: AndroidNotificationDetails(
+          _popupChannelId,
+          _popupChannelName,
+          channelDescription: _popupChannelDesc,
+          importance: Importance.max,
+          priority: Priority.high,
+          playSound: false,
+          enableVibration: true,
+          visibility: NotificationVisibility.public,
+          styleInformation: BigTextStyleInformation(''),
+        ),
+        iOS: DarwinNotificationDetails(
+          presentAlert: true,
+          presentBanner: true,
+          presentSound: false,
+        ),
+      );
+
+      final list = isArabic ? _kPopupAdhkarAr : _kPopupAdhkarEn;
+      final now = DateTime.now();
+      // جدولة حتى 24 تنبيهاً منبثقاً قادماً على مدار اليوم
+      for (var i = 0; i < 24; i++) {
+        final fireAt = now.add(Duration(minutes: intervalMinutes * (i + 1)));
+        final scheduled = tz.TZDateTime.from(fireAt, tz.local);
+        final text = list[i % list.length];
+        await _plugin.zonedSchedule(
+          300 + i,
+          isArabic ? 'خَاشِعُونَ • ذكرٌ يُطمئن القلب' : 'Khashi\'oon • Dhikr Reminder',
+          text,
+          scheduled,
+          details,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
+        );
+      }
+    } catch (e) {
+      debugPrint('Adhkar popup schedule error: $e');
+    }
+  }
+
+  /// إظهار بوب أب ذكر فوري للتجربة على شاشة الهاتف الآن.
+  static Future<void> showTestAdhkarPopup({required bool isArabic}) async {
+    try {
+      await init();
+      await requestPermissions();
+      if (!_initialized) return;
+      final text = isArabic ? _kPopupAdhkarAr.first : _kPopupAdhkarEn.first;
+      await _plugin.show(
+        399,
+        isArabic ? 'خَاشِعُونَ • ذكرٌ يُطمئن القلب' : 'Khashi\'oon • Dhikr Reminder',
+        text,
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            _popupChannelId,
+            _popupChannelName,
+            channelDescription: _popupChannelDesc,
+            importance: Importance.max,
+            priority: Priority.high,
+            playSound: false,
+            enableVibration: true,
+            visibility: NotificationVisibility.public,
+          ),
+          iOS: DarwinNotificationDetails(
+            presentAlert: true,
+            presentBanner: true,
+            presentSound: false,
+          ),
+        ),
+      );
+    } catch (e) {
+      debugPrint('Test adhkar popup error: $e');
     }
   }
 }

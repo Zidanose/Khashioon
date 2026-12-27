@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/l10n/app_strings.dart';
 import '../core/theme/app_theme.dart';
 import '../services/settings_service.dart';
+import '../services/wird_and_stats_service.dart';
 
 class _TasbeehPreset {
   const _TasbeehPreset(this.ar, this.en);
@@ -25,9 +26,11 @@ class TasbeehScreen extends StatefulWidget {
   const TasbeehScreen({
     super.key,
     required this.settingsController,
+    this.wirdController,
   });
 
   final SettingsController settingsController;
+  final WirdAndStatsController? wirdController;
 
   @override
   State<TasbeehScreen> createState() => _TasbeehScreenState();
@@ -88,6 +91,7 @@ class _TasbeehScreenState extends State<TasbeehScreen> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kDailyDate, _todayKey());
     await prefs.setInt(_kDailyCount, _dailyTotal);
+    await widget.wirdController?.recordTasbeeh();
   }
 
   void _resetCount() {

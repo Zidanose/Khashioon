@@ -6,16 +6,19 @@ import '../core/theme/app_theme.dart';
 import '../models/adhkar_data.dart';
 import '../services/adhkar_voice_service.dart';
 import '../services/settings_service.dart';
+import '../services/wird_and_stats_service.dart';
 
 class AdhkarReaderScreen extends StatefulWidget {
   const AdhkarReaderScreen({
     super.key,
     required this.category,
     required this.settingsController,
+    this.wirdController,
   });
 
   final AdhkarCategory category;
   final SettingsController settingsController;
+  final WirdAndStatsController? wirdController;
 
   @override
   State<AdhkarReaderScreen> createState() => _AdhkarReaderScreenState();
@@ -63,6 +66,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
 
     if (_completedAll) {
       if (haptic) HapticFeedback.mediumImpact();
+      await widget.wirdController?.recordAdhkarSessionCompleted();
       await _voice.stop();
     }
   }

@@ -8,6 +8,7 @@ import 'screens/main_shell_screen.dart';
 import 'services/adhan_notification_service.dart';
 import 'services/prayer_times_service.dart';
 import 'services/settings_service.dart';
+import 'services/wird_and_stats_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +34,9 @@ Future<void> main() async {
   final prayerTimesController = PrayerTimesController();
   await prayerTimesController.load();
 
+  final wirdController = WirdAndStatsController();
+  await wirdController.load();
+
   await AdhanNotificationService.init();
   await AdhanNotificationService.scheduleNextDayPrayers(
     controller: prayerTimesController,
@@ -43,6 +47,7 @@ Future<void> main() async {
     FathakkirApp(
       settingsController: settingsController,
       prayerTimesController: prayerTimesController,
+      wirdController: wirdController,
     ),
   );
 }
@@ -52,10 +57,12 @@ class FathakkirApp extends StatelessWidget {
     super.key,
     required this.settingsController,
     required this.prayerTimesController,
+    required this.wirdController,
   });
 
   final SettingsController settingsController;
   final PrayerTimesController prayerTimesController;
+  final WirdAndStatsController wirdController;
 
   @override
   Widget build(BuildContext context) {
@@ -82,6 +89,7 @@ class FathakkirApp extends StatelessWidget {
           home: MainShellScreen(
             settingsController: settingsController,
             prayerTimesController: prayerTimesController,
+            wirdController: wirdController,
           ),
         );
       },

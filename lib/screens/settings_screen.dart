@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../core/l10n/app_strings.dart';
 import '../core/theme/app_theme.dart';
+import '../services/adhkar_bubble_service.dart';
 import '../services/dnd_service.dart';
 import '../services/hybrid_proximity_adapter.dart';
 import '../services/proximity_adapter.dart';
@@ -290,6 +291,97 @@ class _SettingsScreenState extends State<SettingsScreen>
                       onChanged: (v) => widget.settingsController
                           .update(s.copyWith(simulationMode: v)),
                     ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 14),
+
+              // التذكير الصوتي في الخلفية («صلِّ على النبي» و«وحّد الله»)
+              _SectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        strings.isArabic
+                            ? 'التذكير الصوتي: صلِّ على النبي ﷺ'
+                            : 'Background Voice: Salli Ala Al-Nabi',
+                      ),
+                      subtitle: Text(
+                        strings.isArabic
+                            ? 'ينطق بصوت عربي طبيعي «صلِّ على النبي» تلقائياً كل فترة تختارها'
+                            : 'Plays a warm Arabic voice saying "Salli Ala Al-Nabi" at your chosen interval',
+                      ),
+                      value: s.voiceDhikrEnabled,
+                      onChanged: (v) async {
+                        await widget.settingsController
+                            .update(s.copyWith(voiceDhikrEnabled: v));
+                        await AdhkarBubbleService.scheduleVoiceDhikr(
+                          enabled: v,
+                          intervalMinutes: s.voiceDhikrIntervalMinutes,
+                        );
+                      },
+                    ),
+                    if (s.voiceDhikrEnabled) ...[
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [15, 30, 60, 120].map((min) {
+                          final sel = s.voiceDhikrIntervalMinutes == min;
+                          final f = (int n) => formatArabicNumber(
+                                n,
+                                useArabicDigits: strings.isArabic && s.useArabicDigits,
+                              );
+                          final lbl = min < 60
+                              ? (strings.isArabic ? 'كل ${f(min)} د' : 'Every ${min}m')
+                              : (strings.isArabic ? 'كل ${f(min ~/ 60)} س' : 'Every ${min ~/ 60}h');
+                          return ChoiceChip(
+                            label: Text(lbl),
+                            selected: sel,
+                            showCheckmark: false,
+                            selectedColor: AppColors.gold,
+                            backgroundColor: AppColors.emeraldSurface,
+                            labelStyle: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: sel ? AppColors.emeraldDeep : AppColors.textSecondary,
+                            ),
+                            onSelected: (_) async {
+                              await widget.settingsController.update(
+                                s.copyWith(voiceDhikrIntervalMinutes: min),
+                              );
+                              await AdhkarBubbleService.scheduleVoiceDhikr(
+                                enabled: true,
+                                intervalMinutes: min,
+                              );
+                            },
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.goldSoft,
+                            side: const BorderSide(color: AppColors.goldDim),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          onPressed: () => AdhkarBubbleService.speakVoiceDhikrNow(),
+                          icon: const Icon(Icons.volume_up_rounded, size: 18),
+                          label: Text(
+                            strings.isArabic
+                                ? 'جرّب الصوت الآن (صلِّ على النبي)'
+                                : 'Test Voice Now',
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

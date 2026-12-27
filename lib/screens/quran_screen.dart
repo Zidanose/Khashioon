@@ -1,38 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:quran/quran.dart' as quran;
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/l10n/app_strings.dart';
 import '../core/theme/app_theme.dart';
 import '../services/settings_service.dart';
-import 'surah_reader_screen.dart';
+import '../services/wird_and_stats_service.dart';
+import 'mushaf_page_reader_screen.dart';
 
 class QuranScreen extends StatefulWidget {
   const QuranScreen({
     super.key,
     required this.settingsController,
+    required this.wirdController,
   });
 
   final SettingsController settingsController;
+  final WirdAndStatsController wirdController;
 
   @override
   State<QuranScreen> createState() => _QuranScreenState();
 }
 
 class _QuranScreenState extends State<QuranScreen> {
-  static const _kBookmarkSurah = 'quran_bookmark_surah';
-  static const _kBookmarkVerse = 'quran_bookmark_verse';
-
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
-  int? _bookmarkSurah;
-  int? _bookmarkVerse;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadBookmark();
-  }
 
   @override
   void dispose() {
@@ -40,26 +31,140 @@ class _QuranScreenState extends State<QuranScreen> {
     super.dispose();
   }
 
-  Future<void> _loadBookmark() async {
-    final prefs = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    setState(() {
-      _bookmarkSurah = prefs.getInt(_kBookmarkSurah);
-      _bookmarkVerse = prefs.getInt(_kBookmarkVerse);
-    });
-  }
-
-  Future<void> _openSurah(int surahNumber, {int? initialVerse}) async {
-    await Navigator.of(context).push(
+  void _openMushafPage(int pageNumber) {
+    Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => SurahReaderScreen(
-          surahNumber: surahNumber,
-          initialVerse: initialVerse,
+        builder: (_) => MushafPageReaderScreen(
+          initialPage: pageNumber,
           settingsController: widget.settingsController,
+          wirdController: widget.wirdController,
         ),
       ),
     );
-    await _loadBookmark();
+  }
+
+  void _showWirdSetupSheet(bool isArabic, bool useArDigits) {
+    var active = widget.wirdController.wirdActive;
+    var days = widget.wirdController.targetDays;
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.emeraldSurface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheet) {
+            final perDay = (604 / days).ceil();
+            final f = (int n) => formatArabicNumber(n, useArabicDigits: useArDigits);
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: AppColors.emeraldBorder,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      isArabic ? 'إعداد الورد اليومي والختمة' : 'Daily Wird & Khatmah Plan',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.goldSoft,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        isArabic ? 'تفعيل تمييز صفحات الورد اليومي' : 'Highlight Today\'s Wird Pages',
+                        style: const TextStyle(color: AppColors.textPrimary, fontSize: 14.5),
+                      ),
+                      value: active,
+                      onChanged: (v) => setSheet(() => active = v),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      isArabic
+                          ? 'مدة الختمة: ${f(days)} يوماً (${f(perDay)} صفحة يومياً)'
+                          : 'Khatmah duration: $days days ($perDay pages/day)',
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.goldSoft,
+                      ),
+                    ),
+                    Slider(
+                      value: days.toDouble(),
+                      min: 7,
+                      max: 90,
+                      divisions: 83,
+                      onChanged: (v) => setSheet(() => days = v.round()),
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      children: [15, 30, 60].map((presetDays) {
+                        final sel = days == presetDays;
+                        return ChoiceChip(
+                          label: Text(
+                            isArabic ? '${f(presetDays)} يوم' : '$presetDays days',
+                          ),
+                          selected: sel,
+                          showCheckmark: false,
+                          selectedColor: AppColors.gold,
+                          backgroundColor: AppColors.emeraldCard,
+                          labelStyle: TextStyle(
+                            color: sel ? AppColors.emeraldDeep : AppColors.textSecondary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          onSelected: (_) => setSheet(() => days = presetDays),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.gold,
+                          foregroundColor: AppColors.emeraldDeep,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        onPressed: () async {
+                          await widget.wirdController.configureWird(
+                            active: active,
+                            targetDays: days,
+                          );
+                          if (ctx.mounted) Navigator.of(ctx).pop();
+                        },
+                        child: Text(
+                          isArabic ? 'حفظ خطة الورد' : 'Save Wird Plan',
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   bool _matchesQuery(int surahNum) {
@@ -80,227 +185,261 @@ class _QuranScreenState extends State<QuranScreen> {
     final strings = AppStrings(settings.languageCode);
     final isArabic = strings.isArabic;
     final useArDigits = isArabic && settings.useArabicDigits;
+    final f = (int n) => formatArabicNumber(n, useArabicDigits: useArDigits);
 
     final surahs = List<int>.generate(quran.totalSurahCount, (i) => i + 1)
         .where(_matchesQuery)
         .toList();
 
-    return Scaffold(
-      backgroundColor: AppColors.emeraldDeep,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
-              child: Text(
-                strings.quranTitle,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ),
+    return ListenableBuilder(
+      listenable: widget.wirdController,
+      builder: (context, _) {
+        final wc = widget.wirdController;
 
-            // بطاقة متابعة القراءة (العلامة المحفوظة)
-            if (_bookmarkSurah != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                child: Material(
-                  color: AppColors.emeraldCard,
-                  borderRadius: BorderRadius.circular(18),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(18),
-                    onTap: () => _openSurah(
-                      _bookmarkSurah!,
-                      initialVerse: _bookmarkVerse,
-                    ),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: AppColors.goldDim),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.bookmark_rounded,
-                            color: AppColors.goldSoft,
-                            size: 22,
+        return Scaffold(
+          backgroundColor: AppColors.emeraldDeep,
+          body: SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          strings.quranTitle,
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                        ),
+                      ),
+                      TextButton.icon(
+                        onPressed: () => _showWirdSetupSheet(isArabic, useArDigits),
+                        icon: const Icon(Icons.event_note_outlined, size: 18, color: AppColors.gold),
+                        label: Text(
+                          isArabic ? 'خطة الورد' : 'Wird Plan',
+                          style: const TextStyle(color: AppColors.goldSoft, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // بطاقة الورد اليومي وفتح المصحف الحقيقي (604 صفحات)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                  child: Material(
+                    color: AppColors.emeraldCard,
+                    borderRadius: BorderRadius.circular(20),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: () => _openMushafPage(wc.currentPage),
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: AppColors.gold),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
                               children: [
-                                Text(
-                                  strings.continueReadingLabel,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: AppColors.goldDim,
+                                const Icon(Icons.auto_stories_rounded, color: AppColors.goldSoft, size: 22),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    isArabic ? 'افتح المصحف • ورد اليوم' : 'Open Mushaf • Today\'s Wird',
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.goldSoft,
+                                    ),
                                   ),
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  isArabic
-                                      ? 'سورة ${quran.getSurahNameArabic(_bookmarkSurah!)}'
-                                          '${_bookmarkVerse != null ? ' • آية ${formatArabicNumber(_bookmarkVerse!, useArabicDigits: useArDigits)}' : ''}'
-                                      : 'Surah ${quran.getSurahName(_bookmarkSurah!)}'
-                                          '${_bookmarkVerse != null ? ' • Ayah $_bookmarkVerse' : ''}',
-                                  style: const TextStyle(
-                                    fontSize: 15.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.goldSoft,
-                                  ),
-                                ),
+                                const Icon(Icons.chevron_right_rounded, color: AppColors.gold),
                               ],
                             ),
-                          ),
-                          const Icon(
-                            Icons.chevron_right_rounded,
-                            color: AppColors.gold,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-            // حقل البحث عن سورة
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-              child: TextField(
-                controller: _searchController,
-                onChanged: (v) => setState(() => _query = v),
-                style: const TextStyle(color: AppColors.textPrimary, fontSize: 15),
-                decoration: InputDecoration(
-                  hintText: strings.searchSurahHint,
-                  hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 14),
-                  prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted),
-                  suffixIcon: _query.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.close_rounded, color: AppColors.textMuted, size: 18),
-                          onPressed: () {
-                            _searchController.clear();
-                            setState(() => _query = '');
-                          },
-                        )
-                      : null,
-                  filled: true,
-                  fillColor: AppColors.emeraldSurface,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(color: AppColors.emeraldBorder),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(color: AppColors.emeraldBorder),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(color: AppColors.goldDim),
-                  ),
-                ),
-              ),
-            ),
-
-            // قائمة السور الـ 114
-            Expanded(
-              child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(20, 2, 20, 24),
-                itemCount: surahs.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 8),
-                itemBuilder: (_, index) {
-                  final num = surahs[index];
-                  final verses = quran.getVerseCount(num);
-                  final place = quran.getPlaceOfRevelation(num);
-                  final placeLabel = isArabic
-                      ? (place == 'Makkah' ? 'مكية' : 'مدنية')
-                      : (place == 'Makkah' ? 'Meccan' : 'Medinan');
-                  final verseLabel = isArabic
-                      ? '${formatArabicNumber(verses, useArabicDigits: useArDigits)} آية'
-                      : '$verses ayahs';
-
-                  return Material(
-                    color: AppColors.emeraldSurface,
-                    borderRadius: BorderRadius.circular(16),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () => _openSurah(num),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppColors.emeraldBorder),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 38,
-                              height: 38,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: AppColors.emeraldCard,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: AppColors.emeraldBorder),
-                              ),
-                              child: Text(
-                                formatArabicNumber(num, useArabicDigits: useArDigits),
-                                style: const TextStyle(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.gold,
-                                ),
+                            const SizedBox(height: 6),
+                            Text(
+                              isArabic
+                                  ? 'اقرأ اليوم من صفحة ${f(wc.todayStartPage)} إلى صفحة ${f(wc.todayEndPage)} • وصلت لصفحة ${f(wc.currentPage)}'
+                                  : 'Today: Page ${wc.todayStartPage}–${wc.todayEndPage} • Currently on page ${wc.currentPage}',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: AppColors.textSecondary,
                               ),
                             ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    isArabic
-                                        ? 'سورة ${quran.getSurahNameArabic(num)}'
-                                        : quran.getSurahName(num),
-                                    style: const TextStyle(
-                                      fontSize: 16.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '$placeLabel • $verseLabel',
-                                    style: const TextStyle(
-                                      fontSize: 12.5,
-                                      color: AppColors.textSecondary,
-                                    ),
-                                  ),
-                                ],
+                            const SizedBox(height: 10),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(4),
+                              child: LinearProgressIndicator(
+                                value: wc.todayWirdProgress,
+                                minHeight: 5,
+                                backgroundColor: AppColors.emeraldSurface,
+                                valueColor: const AlwaysStoppedAnimation(AppColors.gold),
                               ),
                             ),
-                            if (!isArabic)
-                              Text(
-                                quran.getSurahNameArabic(num),
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  color: AppColors.goldDim,
-                                ),
-                              ),
                           ],
                         ),
                       ),
                     ),
-                  );
-                },
-              ),
+                  ),
+                ),
+
+                // حقل البحث عن سورة
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                  child: TextField(
+                    controller: _searchController,
+                    onChanged: (v) => setState(() => _query = v),
+                    style: const TextStyle(color: AppColors.textPrimary, fontSize: 15),
+                    decoration: InputDecoration(
+                      hintText: strings.searchSurahHint,
+                      hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 14),
+                      prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted),
+                      suffixIcon: _query.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.close_rounded, color: AppColors.textMuted, size: 18),
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() => _query = '');
+                              },
+                            )
+                          : null,
+                      filled: true,
+                      fillColor: AppColors.emeraldSurface,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(color: AppColors.emeraldBorder),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(color: AppColors.emeraldBorder),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(color: AppColors.goldDim),
+                      ),
+                    ),
+                  ),
+                ),
+
+                // قائمة السور الـ 114 — الضغط على أي سورة يفتحها مباشرة على صفحتها في المصحف الحقيقي
+                Expanded(
+                  child: ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(20, 2, 20, 24),
+                    itemCount: surahs.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 8),
+                    itemBuilder: (_, index) {
+                      final num = surahs[index];
+                      final verses = quran.getVerseCount(num);
+                      final startPage = quran.getPageNumber(num, 1);
+                      final inWird = wc.isPageInTodayWird(startPage);
+                      final place = quran.getPlaceOfRevelation(num);
+                      final placeLabel = isArabic
+                          ? (place == 'Makkah' ? 'مكية' : 'مدنية')
+                          : (place == 'Makkah' ? 'Meccan' : 'Medinan');
+                      final metaLabel = isArabic
+                          ? '$placeLabel • ${f(verses)} آية • ص ${f(startPage)}'
+                          : '$placeLabel • $verses ayahs • p.$startPage';
+
+                      return Material(
+                        color: inWird ? AppColors.emeraldCard : AppColors.emeraldSurface,
+                        borderRadius: BorderRadius.circular(16),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: () => _openMushafPage(startPage),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: inWird ? AppColors.gold : AppColors.emeraldBorder,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 38,
+                                  height: 38,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.emeraldCard,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: inWird ? AppColors.gold : AppColors.emeraldBorder,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    f(num),
+                                    style: const TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.gold,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        isArabic
+                                            ? 'سورة ${quran.getSurahNameArabic(num)}'
+                                            : quran.getSurahName(num),
+                                        style: const TextStyle(
+                                          fontSize: 16.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        metaLabel,
+                                        style: const TextStyle(
+                                          fontSize: 12.5,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                if (inWird)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.emeraldSurface,
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(color: AppColors.gold),
+                                    ),
+                                    child: Text(
+                                      isArabic ? 'الورد' : 'Wird',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.goldSoft,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
