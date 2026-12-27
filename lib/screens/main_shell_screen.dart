@@ -55,6 +55,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
           QiblaScreen(
             settingsController: widget.settingsController,
             prayerTimesController: widget.prayerTimesController,
+            isActive: _tabIndex == 3,
           ),
           AdhkarHubScreen(
             settingsController: widget.settingsController,
@@ -69,40 +70,44 @@ class _MainShellScreenState extends State<MainShellScreen> {
             top: BorderSide(color: AppColors.emeraldBorder, width: 0.8),
           ),
         ),
-        child: NavigationBar(
-          height: 68,
-          backgroundColor: AppColors.emeraldSurface,
-          indicatorColor: AppColors.emeraldCard,
-          selectedIndex: _tabIndex,
-          onDestinationSelected: (i) => setState(() => _tabIndex = i),
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.mosque_outlined, color: AppColors.textMuted),
-              selectedIcon: const Icon(Icons.mosque_rounded, color: AppColors.goldSoft),
-              label: strings.tabPrayer,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.schedule_outlined, color: AppColors.textMuted),
-              selectedIcon: const Icon(Icons.schedule_rounded, color: AppColors.goldSoft),
-              label: strings.tabPrayerTimes,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.auto_stories_outlined, color: AppColors.textMuted),
-              selectedIcon: const Icon(Icons.auto_stories_rounded, color: AppColors.goldSoft),
-              label: strings.tabQuran,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.explore_outlined, color: AppColors.textMuted),
-              selectedIcon: const Icon(Icons.explore_rounded, color: AppColors.goldSoft),
-              label: strings.tabQibla,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.menu_book_outlined, color: AppColors.textMuted),
-              selectedIcon: const Icon(Icons.menu_book_rounded, color: AppColors.goldSoft),
-              label: strings.tabAdhkar,
-            ),
-          ],
+        child: SafeArea(
+          top: false,
+          child: NavigationBar(
+            height: 64,
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            indicatorColor: AppColors.emeraldCard,
+            selectedIndex: _tabIndex,
+            onDestinationSelected: (i) => setState(() => _tabIndex = i),
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+            destinations: [
+              NavigationDestination(
+                icon: const Icon(Icons.mosque_outlined, color: AppColors.textMuted),
+                selectedIcon: const Icon(Icons.mosque_rounded, color: AppColors.goldSoft),
+                label: strings.tabPrayer,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.schedule_outlined, color: AppColors.textMuted),
+                selectedIcon: const Icon(Icons.schedule_rounded, color: AppColors.goldSoft),
+                label: strings.tabPrayerTimes,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.auto_stories_outlined, color: AppColors.textMuted),
+                selectedIcon: const Icon(Icons.auto_stories_rounded, color: AppColors.goldSoft),
+                label: strings.tabQuran,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.explore_outlined, color: AppColors.textMuted),
+                selectedIcon: const Icon(Icons.explore_rounded, color: AppColors.goldSoft),
+                label: strings.tabQibla,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.menu_book_outlined, color: AppColors.textMuted),
+                selectedIcon: const Icon(Icons.menu_book_rounded, color: AppColors.goldSoft),
+                label: strings.tabAdhkar,
+              ),
+            ],
+          ),
         ),
       ),
     );

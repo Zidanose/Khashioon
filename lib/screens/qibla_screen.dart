@@ -15,16 +15,18 @@ class QiblaScreen extends StatefulWidget {
     super.key,
     required this.settingsController,
     required this.prayerTimesController,
+    this.isActive = true,
   });
 
   final SettingsController settingsController;
   final PrayerTimesController prayerTimesController;
+  final bool isActive;
 
   @override
   State<QiblaScreen> createState() => _QiblaScreenState();
 }
 
-class _QiblaScreenState extends State<QiblaScreen> {
+class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
   StreamSubscription<CompassEvent>? _sub;
   double? _heading;
   bool _wasAligned = false;
@@ -32,8 +34,36 @@ class _QiblaScreenState extends State<QiblaScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    if (widget.isActive) {
+      _startCompass();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant QiblaScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isActive && !oldWidget.isActive) {
+      _startCompass();
+    } else if (!widget.isActive && oldWidget.isActive) {
+      _stopCompass();
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      if (widget.isActive) _startCompass();
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
+      _stopCompass();
+    }
+  }
+
+  void _startCompass() {
+    if (_sub != null) return;
     _sub = FlutterCompass.events?.listen((event) {
-      if (!mounted) return;
+      if (!mounted || !widget.isActive) return;
       final h = event.heading;
       if (h == null) return;
       final qibla = widget.prayerTimesController.qiblaDirection;
@@ -47,9 +77,16 @@ class _QiblaScreenState extends State<QiblaScreen> {
     });
   }
 
+  void _stopCompass() {
+    _sub?.cancel();
+    _sub = null;
+    _wasAligned = false;
+  }
+
   @override
   void dispose() {
-    _sub?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    _stopCompass();
     super.dispose();
   }
 
