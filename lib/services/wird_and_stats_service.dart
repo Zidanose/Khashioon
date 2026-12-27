@@ -172,13 +172,16 @@ class WirdAndStatsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// تأكيد إتمام قراءة صفحة (عند الضغط المطوّل -> نعم):
-  /// تتحول الصفحة للون الأخضر وتُخصم من ورد اليوم، وعند إتمام 604 صفحات تُحتسب ختمة جديدة.
+  /// تأكيد إتمام القراءة حتى هذه الصفحة (عند الضغط المطوّل -> نعم):
+  /// يعلّم هذه الصفحة وكل الصفحات السابقة لها باللون الأخضر ويخصمها جميعاً من الورد اليومي،
+  /// وعند إتمام 604 صفحات تُحتسب ختمة جديدة تلقائياً.
   Future<({bool completedWirdToday, bool completedKhatmah})> markPageCompleted(
     int page,
   ) async {
     final clamped = page.clamp(1, totalMushafPages);
-    _completedPages.add(clamped);
+    for (var p = 1; p <= clamped; p++) {
+      _completedPages.add(p);
+    }
     _currentPage = clamped;
 
     var completedKhatmah = false;

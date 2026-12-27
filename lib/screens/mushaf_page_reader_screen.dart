@@ -116,19 +116,9 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
           ),
           title: Text(
             alreadyDone
-                ? (isArabic ? 'صفحة ${f(pageNum)} مكتملة بالفعل' : 'Page $pageNum Already Completed')
-                : (isArabic ? 'هل أتممت قراءة صفحة ${f(pageNum)}؟' : 'Finished reading page $pageNum?'),
-            style: const TextStyle(color: AppColors.goldSoft, fontWeight: FontWeight.w700),
-          ),
-          content: Text(
-            alreadyDone
-                ? (isArabic
-                    ? 'هل تريد إلغاء علامة الإتمام عن هذه الصفحة؟'
-                    : 'Do you want to unmark this page as completed?')
-                : (isArabic
-                    ? 'عند اختيار «نعم» ستتحول الصفحة للون الأخضر وتُخصم تلقائياً من وردك اليومي.'
-                    : 'Selecting Yes turns the page green and deducts it from your daily Wird.'),
-            style: const TextStyle(color: AppColors.textSecondary, height: 1.5),
+                ? (isArabic ? 'إلغاء إتمام صفحة ${f(pageNum)}؟' : 'Unmark page $pageNum?')
+                : (isArabic ? 'تم الانتهاء من القراءة حتى صفحة ${f(pageNum)}؟' : 'Finished reading up to page $pageNum?'),
+            style: const TextStyle(color: AppColors.goldSoft, fontWeight: FontWeight.w700, fontSize: 17),
           ),
           actions: [
             TextButton(
@@ -146,9 +136,7 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
               ),
               onPressed: () => Navigator.of(ctx).pop(true),
               child: Text(
-                alreadyDone
-                    ? (isArabic ? 'إلغاء الإتمام' : 'Unmark')
-                    : (isArabic ? 'نعم، أتممتها ✓' : 'Yes, Completed ✓'),
+                isArabic ? 'نعم' : 'Yes',
                 style: const TextStyle(fontWeight: FontWeight.w800),
               ),
             ),
