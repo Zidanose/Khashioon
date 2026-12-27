@@ -17,11 +17,13 @@ class WirdAndStatsController extends ChangeNotifier {
   static const _kAdhkarCompletedMonth = 'stats_adhkar_month';
   static const _kAdhkarTodayCount = 'stats_adhkar_today';
   static const _kAdhkarTodayDate = 'stats_adhkar_today_date';
+  static const _kBookmarkPage = 'mushaf_ribbon_bookmark_page';
 
   bool _wirdActive = true;
   int _targetDays = 30; // الافتراضي: ختمة في شهر (20 صفحة يومياً)
   int _todayStartPage = 1;
   int _currentPage = 1;
+  int? _bookmarkedPage;
   int _monthlyKhatmahs = 0;
   int _totalKhatmahs = 0;
   int _monthlyTasbeeh = 0;
@@ -31,6 +33,7 @@ class WirdAndStatsController extends ChangeNotifier {
   bool get wirdActive => _wirdActive;
   int get targetDays => _targetDays;
   int get currentPage => _currentPage;
+  int? get bookmarkedPage => _bookmarkedPage;
   int get monthlyKhatmahs => _monthlyKhatmahs;
   int get totalKhatmahs => _totalKhatmahs;
   int get monthlyTasbeeh => _monthlyTasbeeh;
@@ -84,6 +87,7 @@ class WirdAndStatsController extends ChangeNotifier {
     _targetDays = (prefs.getInt(_kWirdTargetDays) ?? 30).clamp(5, 180);
     _currentPage = (prefs.getInt(_kWirdCurrentPage) ?? 1).clamp(1, totalMushafPages);
     _todayStartPage = (prefs.getInt(_kWirdStartPage) ?? _currentPage).clamp(1, totalMushafPages);
+    _bookmarkedPage = prefs.getInt(_kBookmarkPage);
     _totalKhatmahs = prefs.getInt(_kKhatmahTotal) ?? 0;
 
     if (savedMonth == curMonth) {
@@ -145,6 +149,18 @@ class WirdAndStatsController extends ChangeNotifier {
       notifyListeners();
     }
     return completedKhatmah;
+  }
+
+  Future<void> toggleBookmarkPage(int page) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (_bookmarkedPage == page) {
+      _bookmarkedPage = null;
+      await prefs.remove(_kBookmarkPage);
+    } else {
+      _bookmarkedPage = page.clamp(1, totalMushafPages);
+      await prefs.setInt(_kBookmarkPage, _bookmarkedPage!);
+    }
+    notifyListeners();
   }
 
   Future<void> recordTasbeeh({int delta = 1}) async {

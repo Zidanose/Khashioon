@@ -5,6 +5,7 @@ import '../core/l10n/app_strings.dart';
 import '../core/theme/app_theme.dart';
 import '../services/settings_service.dart';
 import '../services/wird_and_stats_service.dart';
+import 'khatmah_dua_screen.dart';
 import 'mushaf_page_reader_screen.dart';
 
 class QuranScreen extends StatefulWidget {
@@ -282,6 +283,60 @@ class _QuranScreenState extends State<QuranScreen> {
                                 backgroundColor: AppColors.emeraldSurface,
                                 valueColor: const AlwaysStoppedAnimation(AppColors.gold),
                               ),
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                if (wc.bookmarkedPage != null) ...[
+                                  Expanded(
+                                    child: OutlinedButton.icon(
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor: AppColors.goldSoft,
+                                        side: const BorderSide(color: Color(0xFFB11E2D)),
+                                        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                      ),
+                                      onPressed: () => _openMushafPage(wc.bookmarkedPage!),
+                                      icon: const Icon(Icons.bookmark_rounded, size: 16, color: Color(0xFFD93848)),
+                                      label: Text(
+                                        isArabic
+                                            ? 'علامة الوقف (ص ${f(wc.bookmarkedPage!)})'
+                                            : 'Bookmark (p.${wc.bookmarkedPage!})',
+                                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                ],
+                                Expanded(
+                                  child: OutlinedButton.icon(
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: AppColors.goldSoft,
+                                      side: const BorderSide(color: AppColors.goldDim),
+                                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                    onPressed: () {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute<void>(
+                                          builder: (_) => KhatmahDuaScreen(
+                                            settingsController: widget.settingsController,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    icon: const Icon(Icons.auto_awesome_outlined, size: 16, color: AppColors.gold),
+                                    label: Text(
+                                      isArabic ? 'دعاء ختم القرآن' : 'Khatmah Dua',
+                                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),

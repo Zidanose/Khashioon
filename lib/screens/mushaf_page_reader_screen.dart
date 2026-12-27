@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/theme/app_theme.dart';
 import '../services/settings_service.dart';
 import '../services/wird_and_stats_service.dart';
+import 'khatmah_dua_screen.dart';
 
 /// المصحف الشريف بملء الشاشة (604 صفحة) — خط عثماني أصيل (AmiriQuran)
 /// على خلفية ورق المصحف الكريمي الخالص بدون إطارات مزعجة، مع أنيميشن تقليب الصفحات
@@ -87,6 +88,7 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
     if (widget.settingsController.settings.hapticFeedback) {
       HapticFeedback.selectionClick();
     }
+    if (pageNum > 604) return;
     final khatmahDone = await widget.wirdController.recordPageVisited(pageNum);
     if (khatmahDone && mounted) {
       final isAr = widget.settingsController.settings.languageCode == 'ar';
@@ -113,8 +115,11 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
     return ListenableBuilder(
       listenable: widget.wirdController,
       builder: (context, _) {
-        final inWird = widget.wirdController.isPageInTodayWird(_currentPage);
-        final pageData = quran.getPageData(_currentPage);
+        final isDuaPage = _currentPage > 604;
+        final safePage = _currentPage.clamp(1, 604);
+        final inWird = !isDuaPage && widget.wirdController.isPageInTodayWird(safePage);
+        final isBookmarked = !isDuaPage && widget.wirdController.bookmarkedPage == safePage;
+        final pageData = quran.getPageData(safePage);
         final firstSurah = pageData.isNotEmpty ? (pageData.first['surah'] as int) : 1;
         final firstVerse = pageData.isNotEmpty ? (pageData.first['start'] as int) : 1;
         final juz = quran.getJuzNumber(firstSurah, firstVerse);
@@ -129,7 +134,7 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
             backgroundColor: outerBg,
             body: Stack(
               children: [
-                // المصحف بملء الشاشة — تقليب ثلاثي الأبعاد من اليمين إلى اليسار
+                // المصحف بملء الشاشة — 604 صفحة + صفحة 605 دعاء ختم القرآن الكريم
                 GestureDetector(
                   onTap: () => setState(() => _showChrome = !_showChrome),
                   behavior: HitTestBehavior.translucent,
@@ -137,7 +142,7 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
                     textDirection: TextDirection.rtl,
                     child: PageView.builder(
                       controller: _pageController,
-                      itemCount: 604,
+                      itemCount: 605,
                       onPageChanged: _onPageChanged,
                       itemBuilder: (context, index) {
                         final pageNum = index + 1;
@@ -155,14 +160,27 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
                           child: Stack(
                             fit: StackFit.expand,
                             children: [
-                              _FullScreenMushafPage(
-                                pageNumber: pageNum,
-                                fontSize: _fontSize,
-                                nightPaper: _nightPaper,
-                                isInTodayWird: widget.wirdController.isPageInTodayWird(pageNum),
-                                useArabicDigits: useArDigits,
-                                isArabic: isArabic,
-                              ),
+                              if (pageNum > 604)
+                                _MushafDuaLastPage(
+                                  nightPaper: _nightPaper,
+                                  isArabic: isArabic,
+                                )
+                              else
+                                _FullScreenMushafPage(
+                                  pageNumber: pageNum,
+                                  fontSize: _fontSize,
+                                  nightPaper: _nightPaper,
+                                  isInTodayWird: widget.wirdController.isPageInTodayWird(pageNum),
+                                  isBookmarked: widget.wirdController.bookmarkedPage == pageNum,
+                                  onToggleBookmark: () async {
+                                    await widget.wirdController.toggleBookmarkPage(pageNum);
+                                    if (widget.settingsController.settings.hapticFeedback) {
+                                      HapticFeedback.lightImpact();
+                                    }
+                                  },
+                                  useArabicDigits: useArDigits,
+                                  isArabic: isArabic,
+                                ),
                               if (shadowAlpha > 0.01)
                                 IgnorePointer(
                                   child: DecoratedBox(
@@ -193,7 +211,7 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
                 // شريط أدوات علوي عائم يظهر عند اللمس فقط
                 AnimatedPositioned(
                   duration: const Duration(milliseconds: 220),
-                  top: _showChrome ? 0 : -120,
+                  top: _showChrome ? 0 : -130,
                   left: 0,
                   right: 0,
                   child: Container(
@@ -220,24 +238,58 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                'سورة ${quran.getSurahNameArabic(firstSurah)} • الجزء ${formatArabicNumber(juz, useArabicDigits: useArDigits)}',
+                                isDuaPage
+                                    ? (isArabic ? 'دعاء ختم القرآن الكريم' : 'Dua Khatm Al-Quran')
+                                    : 'سورة ${quran.getSurahNameArabic(firstSurah)} • الجزء ${formatArabicNumber(juz, useArabicDigits: useArDigits)}',
                                 style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.goldSoft,
                                 ),
                               ),
-                              Text(
-                                isArabic
-                                    ? 'صفحة ${formatArabicNumber(_currentPage, useArabicDigits: useArDigits)} من ${formatArabicNumber(604, useArabicDigits: useArDigits)}${inWird ? ' • ضمن ورد اليوم' : ''}'
-                                    : 'Page $_currentPage / 604${inWird ? ' • Today\'s Wird' : ''}',
-                                style: const TextStyle(
-                                  fontSize: 11.5,
-                                  color: AppColors.textSecondary,
+                              if (!isDuaPage)
+                                Text(
+                                  isArabic
+                                      ? 'صفحة ${formatArabicNumber(safePage, useArabicDigits: useArDigits)} من ${formatArabicNumber(604, useArabicDigits: useArDigits)}${inWird ? ' • ضمن ورد اليوم' : ''}'
+                                      : 'Page $safePage / 604${inWird ? ' • Today\'s Wird' : ''}',
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    color: AppColors.textSecondary,
+                                  ),
                                 ),
-                              ),
                             ],
                           ),
+                        ),
+                        if (!isDuaPage)
+                          IconButton(
+                            tooltip: isArabic ? 'وضع/إزالة علامة الوقف' : 'Toggle Silk Bookmark',
+                            onPressed: () async {
+                              await widget.wirdController.toggleBookmarkPage(safePage);
+                              if (widget.settingsController.settings.hapticFeedback) {
+                                HapticFeedback.lightImpact();
+                              }
+                            },
+                            icon: Icon(
+                              isBookmarked
+                                  ? Icons.bookmark_rounded
+                                  : Icons.bookmark_border_rounded,
+                              color: isBookmarked ? const Color(0xFFD93848) : AppColors.gold,
+                              size: 23,
+                            ),
+                          ),
+                        IconButton(
+                          tooltip: isArabic ? 'دعاء ختم القرآن' : 'Khatmah Dua',
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => KhatmahDuaScreen(
+                                  settingsController: widget.settingsController,
+                                  nightPaper: _nightPaper,
+                                ),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.auto_awesome_outlined, color: AppColors.gold, size: 20),
                         ),
                         IconButton(
                           onPressed: _togglePaperMode,
@@ -246,14 +298,6 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
                             color: AppColors.gold,
                             size: 20,
                           ),
-                        ),
-                        IconButton(
-                          onPressed: () => _changeFont(-1.5),
-                          icon: const Icon(Icons.text_decrease_rounded, color: AppColors.textSecondary, size: 20),
-                        ),
-                        IconButton(
-                          onPressed: () => _changeFont(1.5),
-                          icon: const Icon(Icons.text_increase_rounded, color: AppColors.gold, size: 20),
                         ),
                       ],
                     ),
@@ -274,6 +318,8 @@ class _FullScreenMushafPage extends StatelessWidget {
     required this.fontSize,
     required this.nightPaper,
     required this.isInTodayWird,
+    required this.isBookmarked,
+    required this.onToggleBookmark,
     required this.useArabicDigits,
     required this.isArabic,
   });
@@ -282,6 +328,8 @@ class _FullScreenMushafPage extends StatelessWidget {
   final double fontSize;
   final bool nightPaper;
   final bool isInTodayWird;
+  final bool isBookmarked;
+  final VoidCallback onToggleBookmark;
   final bool useArabicDigits;
   final bool isArabic;
 
@@ -384,7 +432,7 @@ class _FullScreenMushafPage extends StatelessWidget {
 
     Widget mushafImg = Image.network(
       mushafImageUrl,
-      fit: BoxFit.contain,
+      fit: BoxFit.fill,
       width: double.infinity,
       height: double.infinity,
       loadingBuilder: (ctx, child, progress) {
@@ -406,77 +454,201 @@ class _FullScreenMushafPage extends StatelessWidget {
 
     return Container(
       color: paperBg,
-      child: SafeArea(
-        bottom: true,
-        child: Column(
-          children: [
-            // شريط علوي هادئ يظهر اسم السورة والجزء (وشارة ورد اليوم) مثل المصحف المطبوع
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 2),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    surahNameAr,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      color: mutedInk,
-                    ),
-                  ),
-                  if (isInTodayWird)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: nightPaper
-                            ? AppColors.emeraldCard
-                            : const Color(0xFFF3DFA6),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.gold, width: 0.9),
-                      ),
-                      child: Text(
-                        isArabic ? 'ورد اليوم' : 'Today\'s Wird',
+      child: Stack(
+        children: [
+          SafeArea(
+            bottom: true,
+            child: Column(
+              children: [
+                // شريط علوي مضغوط جداً لاسم السورة والجزء
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 2, 14, 0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        surahNameAr,
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 12.5,
                           fontWeight: FontWeight.w700,
-                          color: nightPaper ? AppColors.goldSoft : const Color(0xFF5D460B),
+                          color: mutedInk,
                         ),
                       ),
-                    ),
-                  Text(
-                    juzLabelAr,
+                      if (isInTodayWird)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 1),
+                          decoration: BoxDecoration(
+                            color: nightPaper
+                                ? AppColors.emeraldCard
+                                : const Color(0xFFF3DFA6),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: AppColors.gold, width: 0.9),
+                          ),
+                          child: Text(
+                            isArabic ? 'ورد اليوم' : 'Today\'s Wird',
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              color: nightPaper ? AppColors.goldSoft : const Color(0xFF5D460B),
+                            ),
+                          ),
+                        ),
+                      Text(
+                        juzLabelAr,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: mutedInk,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // متن المصحف مالي الصفحة بالكامل من الحافة للحافة
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 0),
+                    child: mushafImg,
+                  ),
+                ),
+
+                // رقم الصفحة أسفل الورقة
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 3, top: 0),
+                  child: Text(
+                    '﴿ ${formatArabicNumber(pageNumber, useArabicDigits: useArabicDigits)} ﴾',
                     style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
-                      color: mutedInk,
+                      color: isInTodayWird
+                          ? (nightPaper ? AppColors.goldSoft : const Color(0xFF7D5D0E))
+                          : mutedInk,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
+          ),
 
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                child: mushafImg,
-              ),
-            ),
-
-            // رقم الصفحة واضح في المنتصف أسفل الصفحة
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6, top: 2),
-              child: Text(
-                '﴿ ${formatArabicNumber(pageNumber, useArabicDigits: useArabicDigits)} ﴾',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: isInTodayWird
-                      ? (nightPaper ? AppColors.goldSoft : const Color(0xFF7D5D0E))
-                      : mutedInk,
+          // شريط العلامة الحريرية الحمراء المعلّقة في أعلى المصحف (مثل علامة الوقف في المصحف الورقي)
+          Positioned(
+            top: 0,
+            left: 22,
+            child: GestureDetector(
+              onTap: onToggleBookmark,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                width: 28,
+                height: isBookmarked ? 78 : 34,
+                child: CustomPaint(
+                  painter: _SilkRibbonPainter(active: isBookmarked),
                 ),
               ),
             ),
-          ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SilkRibbonPainter extends CustomPainter {
+  const _SilkRibbonPainter({required this.active});
+
+  final bool active;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width, size.height)
+      ..lineTo(size.width / 2, size.height - 12)
+      ..lineTo(0, size.height)
+      ..close();
+
+    final fill = Paint()
+      ..color = active
+          ? const Color(0xFFB11E2D)
+          : const Color(0x33B11E2D);
+    canvas.drawPath(path, fill);
+
+    if (active) {
+      final goldTrim = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.1
+        ..color = const Color(0xFFEBD27E);
+      canvas.drawLine(
+        Offset(4, 0),
+        Offset(4, size.height - 8),
+        goldTrim,
+      );
+      canvas.drawLine(
+        Offset(size.width - 4, 0),
+        Offset(size.width - 4, size.height - 8),
+        goldTrim,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SilkRibbonPainter oldDelegate) =>
+      oldDelegate.active != active;
+}
+
+class _MushafDuaLastPage extends StatelessWidget {
+  const _MushafDuaLastPage({
+    required this.nightPaper,
+    required this.isArabic,
+  });
+
+  final bool nightPaper;
+  final bool isArabic;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = nightPaper ? AppColors.emeraldDeep : const Color(0xFFFAF6EB);
+    final ink = nightPaper ? AppColors.textPrimary : const Color(0xFF1A1711);
+
+    return Container(
+      color: bg,
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 22, 20, 32),
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                decoration: BoxDecoration(
+                  color: nightPaper ? AppColors.emeraldCard : const Color(0xFF0D261E),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.gold, width: 1.2),
+                ),
+                child: const Text(
+                  'دُعَاءُ خَتْمِ الْقُرْآنِ الْكَرِيمِ',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'UthmanicHafs',
+                    fontSize: 22,
+                    color: AppColors.goldSoft,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text(
+                kDuaKhatmQuranAr.trim(),
+                textAlign: TextAlign.justify,
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  fontFamily: 'UthmanicHafs',
+                  fontSize: 22,
+                  height: 2.05,
+                  color: ink,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
