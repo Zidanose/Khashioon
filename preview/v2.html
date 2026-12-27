@@ -679,31 +679,30 @@
     }
     renderVoices();
 
-    // Adhkar TTS preview
+    // Natural Arabic Voice Adhkar Preview (zero robotic TTS!)
     const adhkarSample = [
-      { badge: 'أذكار بعد الصلاة • ٣ مرات', intro: 'تُقال ثلاث مرات: ', text: 'أَسْتَغْفِرُ اللَّهَ.' },
-      { badge: 'سورة الإخلاص • ٣ مرات', intro: 'قال الله تعالى، تُقال ثلاث مرات: ', text: 'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ.' }
+      { badge: 'أذكار بعد الصلاة • ٣ مرات', audio: '/assets/audio/adhkar/ap_istighfar.mp3', text: 'أَسْتَغْفِرُ اللَّهَ.' },
+      { badge: 'سورة الإخلاص • ٣ مرات', audio: '/assets/audio/adhkar/ikhlas.mp3', text: 'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ.' }
     ];
     let dIdx = 0;
+    const dhikrAudioEl = new Audio();
     function speakDhikr() {
       const d = adhkarSample[dIdx];
       document.getElementById('dhikr-badge').textContent = d.badge;
       document.getElementById('dhikr-text').textContent = d.text;
       const st = document.getElementById('voice-status');
-      st.textContent = '🔊 جارٍ قراءة الذكر...';
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(d.intro + d.text);
-        u.lang = 'ar-SA'; u.rate = 0.85;
-        u.onend = () => {
-          st.textContent = '⏳ دورك للترديد الآن — التالي خلال ٥ ثوانٍ...';
-          setTimeout(() => {
-            dIdx = (dIdx + 1) % adhkarSample.length;
-            st.textContent = '✓ تم الانتقال للذكر التالي';
-          }, 5000);
-        };
-        window.speechSynthesis.speak(u);
-      }
+      st.textContent = '🔊 جارٍ قراءة الذكر بصوت طبيعي...';
+      dhikrAudioEl.src = d.audio;
+      dhikrAudioEl.onended = () => {
+        st.textContent = '⏳ دورك للترديد الآن — التالي خلال ٥ ثوانٍ...';
+        setTimeout(() => {
+          dIdx = (dIdx + 1) % adhkarSample.length;
+          st.textContent = '✓ تم الانتقال للذكر التالي';
+          document.getElementById('dhikr-badge').textContent = adhkarSample[dIdx].badge;
+          document.getElementById('dhikr-text').textContent = adhkarSample[dIdx].text;
+        }, 5000);
+      };
+      dhikrAudioEl.play();
     }
 
     // Floating Dhikr Pop-out preview

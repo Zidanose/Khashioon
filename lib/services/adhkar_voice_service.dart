@@ -1,7 +1,7 @@
 import 'dart:async';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../models/adhkar_data.dart';
@@ -10,7 +10,7 @@ enum AdhkarAdvanceMode {
   /// فاصل زمني محدد بين كل ذكر والآخر ليتمكن المستخدم من الترديد.
   timedPause,
 
-  /// استماع ذكي محلي: يقرأ التطبيق الذكر ثم يستمع للمستخدم وينتقل تلقائياً بعد انتهائه من الترديد.
+  /// استماع ذكي محلي: يقرأ التطبيق الذكر بصوت طبيعي ثم يستمع للمستخدم وينتقل تلقائياً بعد انتهائه.
   smartListen,
 }
 
@@ -21,12 +21,11 @@ enum VoiceRecitationPhase {
   listeningToUser,
 }
 
-/// خدمة قراءة الأذكار صوتياً مع الترديد (بفاصل زمني أو باستماع ذكي محلي).
+/// خدمة قراءة الأذكار بصوت عربي طبيعي مدمج (MP3) مع الترديد (بفاصل زمني أو باستماع ذكي محلي).
 class AdhkarVoiceController extends ChangeNotifier {
-  final FlutterTts _tts = FlutterTts();
+  final AudioPlayer _player = AudioPlayer();
   final SpeechToText _stt = SpeechToText();
 
-  bool _ttsReady = false;
   bool _sttAvailable = false;
   bool _isPlaying = false;
   bool _disposed = false;
@@ -49,16 +48,37 @@ class AdhkarVoiceController extends ChangeNotifier {
   int get countdownRemaining => _countdownRemaining;
   String? get statusNote => _statusNote;
 
-  Future<void> _ensureTts() async {
-    if (_ttsReady) return;
-    try {
-      await _tts.setLanguage('ar-SA');
-      await _tts.setSpeechRate(0.42);
-      await _tts.setPitch(1.0);
-      await _tts.awaitSpeakCompletion(true);
-      _ttsReady = true;
-    } catch (e) {
-      debugPrint('TTS init error: $e');
+  static String _audioKeyForDhikr(DhikrItem item) {
+    switch (item.id) {
+      case 'ap_ikhlas':
+        return 'ikhlas';
+      case 'ap_falaq':
+        return 'falaq';
+      case 'ap_nas':
+        return 'nas';
+      case 'm_sayyid':
+      case 'e_sayyid':
+        return 'sayyid';
+      case 'm_afini':
+      case 'e_afini':
+        return 'afini';
+      case 'm_bismillah':
+      case 'e_bismillah':
+        return 'bismillah';
+      case 'm_raditu':
+      case 'e_raditu':
+        return 'raditu';
+      case 'm_hasbi':
+      case 'e_hasbi':
+        return 'hasbi';
+      case 'm_hayyu':
+      case 'e_hayyu':
+        return 'hayyu';
+      case 'm_salawat':
+      case 'e_salawat':
+        return 'salawat';
+      default:
+        return item.id;
     }
   }
 
@@ -92,10 +112,34 @@ class AdhkarVoiceController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// بدء القراءة التفاعلية انطلاقاً من الذكر الحالي.
-  /// [getCurrentItem] تعيد الذكر الحالي (أو null عند الانتهاء).
-  /// [isFirstRepetitionOfCurrent] لمعرفة هل نذكر العدد ("تُقال ٣ مرات") أم لا.
-  /// [onStepComplete] تُستدعى بعد انتهاء ترديد المستخدم لزيادة العداد والانتقال للذكر التالي.
+  Future<void> _playNaturalClip(DhikrItem item, int token) async {
+    final key = _audioKeyForDhikr(item);
+    final completer = Completer<void>();
+    StreamSubscription<void>? sub;
+    sub = _player.onPlayerComplete.listen((_) {
+      sub?.cancel();
+      if (!completer.isCompleted) completer.complete();
+    });
+
+    try {
+      await _player.stop();
+      await _player.play(AssetSource('audio/adhkar/$key.mp3'));
+      await completer.future.timeout(
+        const Duration(seconds: 45),
+        onTimeout: () {},
+      );
+    } catch (e) {
+      debugPrint('Audio clip play error ($key): $e');
+    } finally {
+      await sub.cancel();
+      if (!_isPlaying || _disposed || token != _sessionToken) {
+        try {
+          await _player.stop();
+        } catch (_) {}
+      }
+    }
+  }
+
   Future<void> start({
     required DhikrItem? Function() getCurrentItem,
     required bool Function() isFirstRepetitionOfCurrent,
@@ -108,27 +152,16 @@ class AdhkarVoiceController extends ChangeNotifier {
     _statusNote = null;
     notifyListeners();
 
-    await _ensureTts();
-
     while (_isPlaying && !_disposed && token == _sessionToken) {
       final item = getCurrentItem();
       if (item == null) break;
 
-      final isFirstRep = isFirstRepetitionOfCurrent();
-      final spokenText = (isFirstRep && _announceCount)
-          ? '${spokenCountIntroAr(item)}${item.textAr}'
-          : item.textAr;
-
-      // 1. قراءة الذكر بصوت هادئ
+      // 1. قراءة الذكر بالصوت العربي الطبيعي المدمج
       _phase = VoiceRecitationPhase.speaking;
       _countdownRemaining = 0;
       notifyListeners();
 
-      try {
-        await _tts.speak(spokenText);
-      } catch (e) {
-        debugPrint('TTS speak error: $e');
-      }
+      await _playNaturalClip(item, token);
 
       if (!_isPlaying || _disposed || token != _sessionToken) break;
 
@@ -139,7 +172,6 @@ class AdhkarVoiceController extends ChangeNotifier {
           isArabic: isArabic,
         );
         if (!listened && _isPlaying && !_disposed && token == _sessionToken) {
-          // تراجع تلقائي للفاصل الزمني إذا لم يتوفر الميكروفون أو الإذن
           await _waitTimedPause(token: token, item: item);
         }
       } else {
@@ -186,7 +218,6 @@ class AdhkarVoiceController extends ChangeNotifier {
       if (!completer.isCompleted) completer.complete();
     }
 
-    // مهلة أمان قصوى حتى لا يتوقف التطبيق للأبد إن لم يتكلم المستخدم
     silenceFallback = Timer(Duration(seconds: _pauseSeconds + 14), finish);
 
     try {
@@ -208,7 +239,6 @@ class AdhkarVoiceController extends ChangeNotifier {
         },
       );
 
-      // مراقبة توقف الاستماع بعد صمت المستخدم
       Timer.periodic(const Duration(milliseconds: 300), (t) {
         if (!_isPlaying || _disposed || token != _sessionToken) {
           t.cancel();
@@ -237,7 +267,6 @@ class AdhkarVoiceController extends ChangeNotifier {
     required int token,
     required DhikrItem item,
   }) async {
-    // في النصوص الطويلة مثل آية الكرسي نضيف ثواني إضافية تلقائياً لراحة القارئ
     final extraForLongText = item.textAr.length > 140 ? 4 : 0;
     final totalSec = _pauseSeconds + extraForLongText;
 
@@ -275,7 +304,7 @@ class AdhkarVoiceController extends ChangeNotifier {
     _countdownTimer?.cancel();
     _countdownTimer = null;
     try {
-      await _tts.stop();
+      await _player.stop();
     } catch (_) {}
     try {
       if (_stt.isListening) {
@@ -291,7 +320,7 @@ class AdhkarVoiceController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _countdownTimer?.cancel();
-    _tts.stop();
+    _player.dispose();
     if (_stt.isListening) {
       _stt.stop();
     }
