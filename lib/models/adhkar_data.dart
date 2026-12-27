@@ -108,25 +108,17 @@ const DhikrItem _kNas = DhikrItem(
 );
 
 final List<DhikrItem> kAfterPrayerAdhkar = [
-  DhikrItem(
+  const DhikrItem(
     id: 'ap_istighfar',
-    count: 3,
-    sourceAr: 'رواه مسلم',
-    sourceEn: 'Sahih Muslim',
-    textAr: 'أَسْتَغْفِرُ اللَّهَ.',
-    translationEn: 'I seek the forgiveness of Allah.',
-  ),
-  DhikrItem(
-    id: 'ap_salam',
     count: 1,
     sourceAr: 'رواه مسلم',
     sourceEn: 'Sahih Muslim',
     textAr:
-        'اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ.',
+        'أَسْتَغْفِرُ اللَّهَ، أَسْتَغْفِرُ اللَّهَ، أَسْتَغْفِرُ اللَّهَ. اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ.',
     translationEn:
-        'O Allah, You are Peace and from You comes peace. Blessed are You, O Possessor of majesty and honor.',
+        'I seek the forgiveness of Allah (3x). O Allah, You are Peace and from You comes peace. Blessed are You, O Possessor of majesty and honor.',
   ),
-  DhikrItem(
+  const DhikrItem(
     id: 'ap_tahlil',
     count: 1,
     sourceAr: 'متفق عليه',
@@ -134,9 +126,61 @@ final List<DhikrItem> kAfterPrayerAdhkar = [
     textAr:
         'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ.',
     translationEn:
-        'None has the right to be worshipped but Allah alone, without partner. To Him belongs all sovereignty and praise, and He is over all things omnipotent.',
+        'None has the right to be worshipped but Allah alone, without partner. O Allah, none can withhold what You give, and none can give what You withhold.',
   ),
-  DhikrItem(
+  const DhikrItem(
+    id: 'ap_tamam',
+    count: 1,
+    sourceAr: 'رواه مسلم',
+    sourceEn: 'Sahih Muslim',
+    textAr:
+        'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَلَا نَعْبُدُ إِلَّا إِيَّاهُ، لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ، لَا إِلَهَ إِلَّا اللَّهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الْكَافِرُونَ.',
+    translationEn:
+        'None has the right to be worshipped except Allah alone; there is no power nor might except by Allah; to Him belongs all grace, favor, and goodly praise.',
+  ),
+  const DhikrItem(
+    id: 'ap_subhan',
+    count: 33,
+    sourceAr: 'رواه مسلم',
+    sourceEn: 'Sahih Muslim',
+    textAr:
+        'سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَاللَّهُ أَكْبَرُ (ثلاثاً وثلاثين). لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.',
+    translationEn:
+        'Glory be to Allah, all praise is due to Allah, and Allah is the Greatest (33 times each), completing 100 with Tahlil.',
+  ),
+  _kAyatAlKursi,
+  _kIkhlas,
+  _kFalaq,
+  _kNas,
+  const DhikrItem(
+    id: 'ap_yuhyi',
+    count: 1,
+    sourceAr: 'بعد الفجر والمغرب (أو عشر مرات) — رواه الترمذي',
+    sourceEn: 'After Fajr & Maghrib — At-Tirmidhi',
+    textAr:
+        'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.',
+    translationEn:
+        'None has the right to be worshipped except Allah alone; He gives life and causes death, and He is over all things omnipotent.',
+  ),
+  const DhikrItem(
+    id: 'ap_ilman',
+    count: 1,
+    sourceAr: 'بعد صلاة الفجر — رواه ابن ماجه',
+    sourceEn: 'After Fajr Prayer — Ibn Majah',
+    textAr:
+        'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نَافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً.',
+    translationEn:
+        'O Allah, I ask You for beneficial knowledge, goodly provision, and acceptable deeds.',
+  ),
+  const DhikrItem(
+    id: 'ap_ajirni',
+    count: 7,
+    sourceAr: 'بعد الفجر والمغرب — رواه أبو داود وأحمد',
+    sourceEn: 'After Fajr & Maghrib — Abu Dawud & Ahmad',
+    textAr: 'اللَّهُمَّ أَجِرْنِي مِنَ النَّارِ.',
+    translationEn: 'O Allah, protect me from the Hellfire.',
+  ),
+  const DhikrItem(
     id: 'ap_ainni',
     count: 1,
     sourceAr: 'رواه أبو داود والنسائي',
@@ -144,68 +188,6 @@ final List<DhikrItem> kAfterPrayerAdhkar = [
     textAr: 'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ، وَشُكْرِكَ، وَحُسْنِ عِبَادَتِكَ.',
     translationEn:
         'O Allah, help me to remember You, to give thanks to You, and to worship You in the best of manners.',
-  ),
-  _kAyatAlKursi,
-  DhikrItem(
-    id: 'ap_ikhlas',
-    isQuran: true,
-    count: 1,
-    sourceAr: 'سورة الإخلاص (وثلاثاً بعد الفجر والمغرب)',
-    sourceEn: 'Surah Al-Ikhlas (3x after Fajr & Maghrib)',
-    textAr: _kIkhlas.textAr,
-    translationEn: _kIkhlas.translationEn,
-  ),
-  DhikrItem(
-    id: 'ap_falaq',
-    isQuran: true,
-    count: 1,
-    sourceAr: 'سورة الفلق (وثلاثاً بعد الفجر والمغرب)',
-    sourceEn: 'Surah Al-Falaq (3x after Fajr & Maghrib)',
-    textAr: _kFalaq.textAr,
-    translationEn: _kFalaq.translationEn,
-  ),
-  DhikrItem(
-    id: 'ap_nas',
-    isQuran: true,
-    count: 1,
-    sourceAr: 'سورة الناس (وثلاثاً بعد الفجر والمغرب)',
-    sourceEn: 'Surah An-Nas (3x after Fajr & Maghrib)',
-    textAr: _kNas.textAr,
-    translationEn: _kNas.translationEn,
-  ),
-  DhikrItem(
-    id: 'ap_subhan',
-    count: 33,
-    sourceAr: 'رواه مسلم',
-    sourceEn: 'Sahih Muslim',
-    textAr: 'سُبْحَانَ اللَّهِ.',
-    translationEn: 'Glory be to Allah.',
-  ),
-  DhikrItem(
-    id: 'ap_hamd',
-    count: 33,
-    sourceAr: 'رواه مسلم',
-    sourceEn: 'Sahih Muslim',
-    textAr: 'الْحَمْدُ لِلَّهِ.',
-    translationEn: 'All praise is due to Allah.',
-  ),
-  DhikrItem(
-    id: 'ap_akbar',
-    count: 33,
-    sourceAr: 'رواه مسلم',
-    sourceEn: 'Sahih Muslim',
-    textAr: 'اللَّهُ أَكْبَرُ.',
-    translationEn: 'Allah is the Greatest.',
-  ),
-  DhikrItem(
-    id: 'ap_tamam',
-    count: 1,
-    sourceAr: 'تمام المائة — رواه مسلم',
-    sourceEn: 'Completing 100 — Sahih Muslim',
-    textAr:
-        'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.',
-    translationEn:
-        'None has the right to be worshipped but Allah alone, without partner; to Him belongs all sovereignty and praise, and He is over all things omnipotent.',
   ),
 ];
 

@@ -77,6 +77,8 @@ class AdhkarVoiceController extends ChangeNotifier {
       case 'm_salawat':
       case 'e_salawat':
         return 'salawat';
+      case 'ap_ajirni':
+        return 'ap_yuhyi';
       default:
         return item.id;
     }
