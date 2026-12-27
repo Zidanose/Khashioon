@@ -82,32 +82,54 @@ class _MainShellScreenState extends State<MainShellScreen> {
             labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
             destinations: [
               NavigationDestination(
-                icon: const Icon(Icons.mosque_outlined, color: AppColors.textMuted),
-                selectedIcon: const Icon(Icons.mosque_rounded, color: AppColors.goldSoft),
+                icon: const _NavEmojiIcon('🕌', selected: false),
+                selectedIcon: const _NavEmojiIcon('🕌', selected: true),
                 label: strings.tabPrayer,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.schedule_outlined, color: AppColors.textMuted),
-                selectedIcon: const Icon(Icons.schedule_rounded, color: AppColors.goldSoft),
+                icon: const _NavEmojiIcon('🕒', selected: false),
+                selectedIcon: const _NavEmojiIcon('🕒', selected: true),
                 label: strings.tabPrayerTimes,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.auto_stories_outlined, color: AppColors.textMuted),
-                selectedIcon: const Icon(Icons.auto_stories_rounded, color: AppColors.goldSoft),
+                icon: const _NavEmojiIcon('📖', selected: false),
+                selectedIcon: const _NavEmojiIcon('📖', selected: true),
                 label: strings.tabQuran,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.explore_outlined, color: AppColors.textMuted),
-                selectedIcon: const Icon(Icons.explore_rounded, color: AppColors.goldSoft),
+                icon: const _NavEmojiIcon('🧭', selected: false),
+                selectedIcon: const _NavEmojiIcon('🧭', selected: true),
                 label: strings.tabQibla,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.menu_book_outlined, color: AppColors.textMuted),
-                selectedIcon: const Icon(Icons.menu_book_rounded, color: AppColors.goldSoft),
+                icon: const _NavEmojiIcon('📿', selected: false),
+                selectedIcon: const _NavEmojiIcon('📿', selected: true),
                 label: strings.tabAdhkar,
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavEmojiIcon extends StatelessWidget {
+  const _NavEmojiIcon(this.emoji, {required this.selected});
+
+  final String emoji;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 180),
+      opacity: selected ? 1.0 : 0.65,
+      child: Text(
+        emoji,
+        style: TextStyle(
+          fontSize: selected ? 23 : 21,
+          height: 1.1,
         ),
       ),
     );
