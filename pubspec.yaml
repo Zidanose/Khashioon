@@ -1,7 +1,7 @@
 name: fathakkir
 description: "خَاشِعُونَ — رفيق المسلم اليومي: عدّاد الركعات، مواقيت الصلاة والمؤذن، القبلة، الأذكار الصوتية التفاعلية، والسبحة بدون إنترنت."
 publish_to: 'none'
-version: 2.2.1+6
+version: 2.2.2+7
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -46,6 +46,6 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: "assets/images/app_icon.png"
-  adaptive_icon_background: "#1C1D1F"
+  adaptive_icon_background: "#0D261E"
   adaptive_icon_foreground: "assets/images/app_icon.png"
   remove_alpha_ios: true
