@@ -93,8 +93,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
     super.dispose();
   }
 
-  void _finishPrayer() {
-    Navigator.of(context).pop();
+  void _finishPrayer({bool openAdhkar = false}) {
+    Navigator.of(context).pop<bool>(openAdhkar);
   }
 
   @override
@@ -308,35 +308,62 @@ class _PrayerScreenState extends State<PrayerScreen> {
                       ),
                     ),
 
-                  // زر الإنهاء
+                  // زر الإنهاء + زر أذكار ما بعد الصلاة عند إتمام التشهد الأخير
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
                     child: _engine.isFinalTashahhud
-                        ? SizedBox(
-                            width: double.infinity,
-                            height: 52,
-                            child: OutlinedButton(
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: AppColors.goldSoft,
-                                side: const BorderSide(
-                                  color: AppColors.goldDim,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
+                        ? Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(
+                                width: double.infinity,
+                                height: 52,
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.gold,
+                                    foregroundColor: AppColors.emeraldDeep,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                  ),
+                                  onPressed: () => _finishPrayer(openAdhkar: true),
+                                  child: Text(
+                                    strings.openAfterPrayerAdhkar,
+                                    style: const TextStyle(
+                                      fontSize: 15.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
                                 ),
                               ),
-                              onPressed: _finishPrayer,
-                              child: Text(
-                                strings.finishAccepted,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
+                              const SizedBox(height: 10),
+                              SizedBox(
+                                width: double.infinity,
+                                height: 48,
+                                child: OutlinedButton(
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: AppColors.goldSoft,
+                                    side: const BorderSide(
+                                      color: AppColors.goldDim,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                  ),
+                                  onPressed: () => _finishPrayer(openAdhkar: false),
+                                  child: Text(
+                                    strings.finishAccepted,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
                           )
                         : GestureDetector(
-                            onLongPress: _finishPrayer,
+                            onLongPress: () => _finishPrayer(openAdhkar: false),
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 22,

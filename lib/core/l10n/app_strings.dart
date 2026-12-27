@@ -380,4 +380,102 @@ class AppStrings {
             : 'Open counter for Sunnah & Qiyam';
     }
   }
+
+  // التبويبات الرئيسية (v2.0)
+  String get tabPrayer => isArabic ? 'الصلاة' : 'Prayer';
+  String get tabPrayerTimes => isArabic ? 'المواقيت' : 'Times';
+  String get tabQibla => isArabic ? 'القبلة' : 'Qibla';
+  String get tabAdhkar => isArabic ? 'الأذكار' : 'Adhkar';
+
+  // مواقيت الصلاة والمؤذن
+  String get sunriseLabel => isArabic ? 'الشروق' : 'Sunrise';
+  String get nextPrayerLabel => isArabic ? 'الصلاة القادمة' : 'Next Prayer';
+  String get chooseCityTitle => isArabic ? 'اختر مدينتك' : 'Choose Your City';
+  String get calcMethodTitle =>
+      isArabic ? 'طريقة الحساب' : 'Calculation Method';
+  String get detectLocationTooltip =>
+      isArabic ? 'تحديد موقعي تلقائياً' : 'Detect My Location';
+  String get adhanAlertTooltip =>
+      isArabic ? 'تفعيل أو إيقاف تنبيه الأذان' : 'Toggle Adhan Alert';
+
+  // بوصلة القبلة
+  String get qiblaCalibrating =>
+      isArabic ? 'حرّك الهاتف على شكل 8 لمعايرة البوصلة' : 'Move phone in a figure-8 to calibrate compass';
+  String get qiblaAligned =>
+      isArabic ? 'أنت الآن باتجاه القبلة تماماً' : 'Aligned with the Qibla';
+  String qiblaTurnHint(bool turnRight) {
+    if (isArabic) {
+      return turnRight ? 'أدِر الهاتف قليلاً نحو اليمين' : 'أدِر الهاتف قليلاً نحو اليسار';
+    }
+    return turnRight ? 'Turn slightly to the right' : 'Turn slightly to the left';
+  }
+
+  String get qiblaFlatHint => isArabic
+      ? 'ضع الهاتف بشكل أفقي وبعيداً عن المعادن والمغناطيس للحصول على أدق اتجاه.'
+      : 'Hold your phone flat and away from metal or magnets for best accuracy.';
+
+  // الأذكار والتسبيح
+  String get adhkarHubSubtitle => isArabic
+      ? 'أذكار صحيحة مع قراءة صوتية وترديد تفاعلي بدون إنترنت'
+      : 'Authentic adhkar with interactive voice recitation offline';
+  String get adhkarAfterPrayer =>
+      isArabic ? 'أذكار بعد الصلاة' : 'After-Prayer Adhkar';
+  String get adhkarAfterPrayerSub => isArabic
+      ? 'الاستغفار، آية الكرسي، المعوذات، والتسبيح ٣٣'
+      : 'Istighfar, Ayat al-Kursi, Mu\'awwidhat & Tasbeeh 33';
+  String get adhkarMorning => isArabic ? 'أذكار الصباح' : 'Morning Adhkar';
+  String get adhkarMorningSub => isArabic
+      ? 'حصن المسلم اليومي عند الصباح مع الترديد الصوتي'
+      : 'Daily morning remembrance with voice repeat mode';
+  String get adhkarEvening => isArabic ? 'أذكار المساء' : 'Evening Adhkar';
+  String get adhkarEveningSub => isArabic
+      ? 'حصن المسلم عند المساء مع الترديد الصوتي'
+      : 'Daily evening remembrance with voice repeat mode';
+  String get tasbeehTitle => isArabic ? 'السبحة والتسبيح' : 'Tasbeeh Counter';
+  String get tasbeehSub => isArabic
+      ? 'سبحة هادئة بأهداف ٣٣ و ٩٩ و ١٠٠ ومجموع يومي'
+      : 'Calm tap counter with 33, 99, 100 targets & daily total';
+
+  String get openAfterPrayerAdhkar => isArabic
+      ? 'تقبّل الله • ابدأ أذكار بعد الصلاة'
+      : 'May Allah Accept • Start After-Prayer Adhkar';
+
+  // القراءة الصوتية للأذكار والترديد
+  String get voiceSettingsTitle =>
+      isArabic ? 'إعدادات القراءة والترديد' : 'Voice & Repeat Settings';
+  String get modeTimedPause => isArabic ? 'فاصل زمني' : 'Timed Pause';
+  String get modeTimedPauseSub => isArabic
+      ? 'ينتظر ثوانٍ محددة بعد كل ذكر لترديده'
+      : 'Waits a set pause after each dhikr';
+  String get modeSmartListen => isArabic ? 'استماع ذكي' : 'Smart Listen';
+  String get modeSmartListenSub => isArabic
+      ? 'يحس بانتهاء ترديدك فينتقل تلقائياً للذكر التالي'
+      : 'Senses when you finish repeating & advances';
+  String get shortSmartListen => isArabic ? 'ذكي' : 'Smart';
+  String get pauseIntervalLabel =>
+      isArabic ? 'الفاصل الزمني للترديد' : 'Repeat Pause Interval';
+  String get announceCountLabel =>
+      isArabic ? 'نطق عدد التكرار قبل الذكر' : 'Announce Repetition Count';
+  String get startRecitationLabel =>
+      isArabic ? 'اقرأ وردد وراء التطبيق' : 'Read Aloud & Repeat';
+  String get stopRecitationLabel =>
+      isArabic ? 'إيقاف القراءة الصوتية' : 'Stop Voice Recitation';
+  String get voiceSpeakingNow =>
+      isArabic ? 'جارٍ قراءة الذكر...' : 'Reading dhikr aloud...';
+  String get voiceListeningNow => isArabic
+      ? 'دورك الآن — ردّد الذكر وسأنتقل تلقائياً بعد انتهائك'
+      : 'Your turn — repeat now, auto-advancing when you finish';
+  String voiceRepeatCountdown(String sec) => isArabic
+      ? 'دورك للترديد الآن — التالي خلال $sec ثوانٍ'
+      : 'Your turn to repeat — next in ${sec}s';
+
+  String get remainingLabel => isArabic ? 'متبقٍ' : 'left';
+  String get resetLabel => isArabic ? 'إعادة البدء' : 'Reset';
+  String get adhkarCompletedTitle =>
+      isArabic ? 'تقبّل الله ذكرك وجعله في ميزان حسناتك' : 'May Allah accept your remembrance';
+  String get readAgainLabel => isArabic ? 'قراءة مرة أخرى' : 'Read Again';
+  String get openTargetLabel => isArabic ? 'مفتوح' : 'Open';
+  String get tapAnywhereToCount =>
+      isArabic ? 'المس أي مكان في الشاشة للتسبيح' : 'Tap anywhere on screen to count';
+  String get dailyTasbeehLabel => isArabic ? 'مجموع اليوم' : 'Today\'s Total';
 }

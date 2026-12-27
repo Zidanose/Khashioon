@@ -130,6 +130,13 @@ jobs:
                   s = imports + s
                   s = s.replace('android {', props_loader + signing_block, 1)
                   s = s.replace(
+                      'compileOptions {',
+                      'compileOptions {\n        isCoreLibraryDesugaringEnabled = true',
+                      1
+                  )
+                  if 'desugar_jdk_libs' not in s:
+                      s += '\ndependencies {\n    coreLibraryDesugaring(\"com.android.tools:desugar_jdk_libs:2.1.4\")\n}\n'
+                  s = s.replace(
                       'signingConfig = signingConfigs.getByName(\"debug\")',
                       'signingConfig = if (keystorePropertiesFile.exists()) signingConfigs.getByName(\"release\") else signingConfigs.getByName(\"debug\")'
                   )
@@ -158,6 +165,13 @@ jobs:
               }
           '''
                   s = s.replace('android {', props_loader + signing_block, 1)
+                  s = s.replace(
+                      'compileOptions {',
+                      'compileOptions {\n        coreLibraryDesugaringEnabled true',
+                      1
+                  )
+                  if 'desugar_jdk_libs' not in s:
+                      s += '\ndependencies {\n    coreLibraryDesugaring \"com.android.tools:desugar_jdk_libs:2.1.4\"\n}\n'
                   s = re.sub(
                       r'signingConfig\s*=?\s*signingConfigs\.debug',
                       'signingConfig keystorePropertiesFile.exists() ? signingConfigs.release : signingConfigs.debug',

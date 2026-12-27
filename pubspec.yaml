@@ -1,7 +1,7 @@
 name: fathakkir
-description: "خَاشِعُونَ — مُعِينُ المُصَلِّي: تطبيق هادئ لعدّ الركعات والسجدات باستخدام مستشعر القرب بدون إنترنت."
+description: "خَاشِعُونَ — رفيق المسلم اليومي: عدّاد الركعات، مواقيت الصلاة والمؤذن، القبلة، الأذكار الصوتية التفاعلية، والسبحة بدون إنترنت."
 publish_to: 'none'
-version: 1.0.0+1
+version: 2.0.0+2
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -15,6 +15,13 @@ dependencies:
   camera: ^0.11.0+2
   wakelock_plus: ^1.2.8
   shared_preferences: ^2.3.3
+  adhan: ^2.0.0+1
+  geolocator: ^13.0.2
+  flutter_compass: ^0.8.1
+  flutter_local_notifications: ^18.0.1
+  timezone: ^0.9.4
+  flutter_tts: ^4.2.0
+  speech_to_text: ^7.0.0
 
 dev_dependencies:
   flutter_test:

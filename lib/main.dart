@@ -4,7 +4,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/l10n/app_strings.dart';
 import 'core/theme/app_theme.dart';
-import 'screens/home_screen.dart';
+import 'screens/main_shell_screen.dart';
+import 'services/adhan_notification_service.dart';
+import 'services/prayer_times_service.dart';
 import 'services/settings_service.dart';
 
 Future<void> main() async {
@@ -20,7 +22,7 @@ Future<void> main() async {
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.light,
       statusBarBrightness: Brightness.dark,
-      systemNavigationBarColor: AppColors.emeraldDeep,
+      systemNavigationBarColor: AppColors.emeraldSurface,
       systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
@@ -28,16 +30,32 @@ Future<void> main() async {
   final settingsController = SettingsController();
   await settingsController.load();
 
-  runApp(FathakkirApp(settingsController: settingsController));
+  final prayerTimesController = PrayerTimesController();
+  await prayerTimesController.load();
+
+  await AdhanNotificationService.init();
+  await AdhanNotificationService.scheduleNextDayPrayers(
+    controller: prayerTimesController,
+    isArabic: settingsController.settings.languageCode == 'ar',
+  );
+
+  runApp(
+    FathakkirApp(
+      settingsController: settingsController,
+      prayerTimesController: prayerTimesController,
+    ),
+  );
 }
 
 class FathakkirApp extends StatelessWidget {
   const FathakkirApp({
     super.key,
     required this.settingsController,
+    required this.prayerTimesController,
   });
 
   final SettingsController settingsController;
+  final PrayerTimesController prayerTimesController;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +79,10 @@ class FathakkirApp extends StatelessWidget {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          home: HomeScreen(settingsController: settingsController),
+          home: MainShellScreen(
+            settingsController: settingsController,
+            prayerTimesController: prayerTimesController,
+          ),
         );
       },
     );

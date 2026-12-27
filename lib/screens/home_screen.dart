@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../core/l10n/app_strings.dart';
 import '../core/theme/app_theme.dart';
+import '../models/adhkar_data.dart';
 import '../models/prayer_preset.dart';
 import '../services/settings_service.dart';
+import 'adhkar_reader_screen.dart';
 import 'prayer_screen.dart';
 import 'settings_screen.dart';
 
@@ -40,14 +42,24 @@ class HomeScreen extends StatelessWidget {
   }
 
   Future<void> _openPrayer(BuildContext context, PrayerOption option) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
+    final openAdhkar = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
         builder: (_) => PrayerScreen(
           option: option,
           settings: settingsController.settings,
         ),
       ),
     );
+    if (openAdhkar == true && context.mounted) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => AdhkarReaderScreen(
+            category: AdhkarCategory.afterPrayer,
+            settingsController: settingsController,
+          ),
+        ),
+      );
+    }
   }
 
   Future<PrayerOption?> _showPrayerOptionsSheet(
