@@ -105,25 +105,51 @@ class AdhanNotificationService {
       var id = 100;
 
       final voice = controller.selectedVoice;
-      final channelId = '${_channelId}_${voice.id}';
+      final channelId = '${_channelId}_v2_${voice.id}';
       final androidSound = voice.rawResourceName != null
           ? RawResourceAndroidNotificationSound(voice.rawResourceName!)
           : null;
+      final iosSound = voice.rawResourceName != null
+          ? '${voice.rawResourceName!}.caf'
+          : null;
+
+      // إنشاء القناة صراحةً على أندرويد بصوت الأذان ووضع المنبّه (Alarm) لضمان خروج الصوت في الخلفية
+      final androidImpl = _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      await androidImpl?.createNotificationChannel(
+        AndroidNotificationChannel(
+          channelId,
+          '$_channelName (${voice.nameAr})',
+          description: _channelDesc,
+          importance: Importance.max,
+          playSound: true,
+          sound: androidSound,
+          enableVibration: true,
+          audioAttributesUsage: AudioAttributesUsage.alarm,
+        ),
+      );
 
       final details = NotificationDetails(
         android: AndroidNotificationDetails(
           channelId,
-          _channelName,
+          '$_channelName (${voice.nameAr})',
           channelDescription: _channelDesc,
           importance: Importance.max,
-          priority: Priority.high,
+          priority: Priority.max,
+          category: AndroidNotificationCategory.alarm,
           playSound: true,
           sound: androidSound,
+          audioAttributesUsage: AudioAttributesUsage.alarm,
           enableVibration: true,
+          visibility: NotificationVisibility.public,
         ),
-        iOS: const DarwinNotificationDetails(
+        iOS: DarwinNotificationDetails(
           presentAlert: true,
+          presentBanner: true,
+          presentList: true,
           presentSound: true,
+          sound: iosSound,
+          interruptionLevel: InterruptionLevel.timeSensitive,
         ),
       );
 
@@ -144,16 +170,30 @@ class AdhanNotificationService {
               ? 'حيّ على الصلاة — افتح خَاشِعُونَ للصلاة بخشوع'
               : 'Open Khashi\'oon for a calm, focused prayer';
 
-          await _plugin.zonedSchedule(
-            id++,
-            title,
-            body,
-            scheduled,
-            details,
-            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-            uiLocalNotificationDateInterpretation:
-                UILocalNotificationDateInterpretation.absoluteTime,
-          );
+          final notifId = id++;
+          try {
+            await _plugin.zonedSchedule(
+              notifId,
+              title,
+              body,
+              scheduled,
+              details,
+              androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+              uiLocalNotificationDateInterpretation:
+                  UILocalNotificationDateInterpretation.absoluteTime,
+            );
+          } catch (_) {
+            await _plugin.zonedSchedule(
+              notifId,
+              title,
+              body,
+              scheduled,
+              details,
+              androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+              uiLocalNotificationDateInterpretation:
+                  UILocalNotificationDateInterpretation.absoluteTime,
+            );
+          }
         }
       }
     } catch (e) {

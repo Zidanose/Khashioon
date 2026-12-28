@@ -56,6 +56,8 @@ jobs:
 
       - name: Package Khashioon-iOS-Unsigned.ipa
         run: |
+          cp assets/audio/ios/*.caf build/ios/iphoneos/Runner.app/
+          ls -lh build/ios/iphoneos/Runner.app/*.caf
           mkdir -p build/ipa/Payload
           cp -r build/ios/iphoneos/Runner.app build/ipa/Payload/Runner.app
           cd build/ipa
@@ -99,6 +101,11 @@ jobs:
           cp /tmp/custom_AndroidManifest.xml android/app/src/main/AndroidManifest.xml
           mkdir -p android/app/src/main/res/raw
           cp assets/audio/*.mp3 android/app/src/main/res/raw/
+          cat <<'EOF' > android/app/src/main/res/raw/keep.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources xmlns:tools="http://schemas.android.com/tools"
+              tools:keep="@raw/adhan_naqshabandi,@raw/adhan_makkah,@raw/adhan_abdulrahman,@raw/salli_ala_nabi" />
+          EOF
           rm -rf android/app/src/main/kotlin
           mkdir -p android/app/src/main/kotlin/com/khashioon/app
           cp /tmp/custom_MainActivity.kt android/app/src/main/kotlin/com/khashioon/app/MainActivity.kt
