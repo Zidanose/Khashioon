@@ -1,4 +1,4 @@
-hvrimport 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// خدمة خطة الورد اليومي للقرآن + تتبع الصفحات المكتملة بالضغط المطوّل + إحصائيات الإنجاز.
