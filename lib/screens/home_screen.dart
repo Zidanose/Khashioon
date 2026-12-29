@@ -485,41 +485,8 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.emeraldSurface,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.emeraldBorder),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.verified_user_outlined,
-                            color: AppColors.gold,
-                            size: 22,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              strings.offlineBanner,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                height: 1.5,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: 24),
                 ),
               ],
             ),

@@ -42,9 +42,9 @@ const List<_SahwCase> _kSahwCases = [
     timingBadgeAr: 'بعد السلام',
     timingBadgeEn: 'After Salam',
     evidenceAr:
-        'حديث عبد الله بن مسعود رضي الله عنه أن النبي ﷺ صلى الظهر خمساً، فلما سلم قيل له: أزيد في الصلاة؟ فثنى رجليه وسجد سجدتين ثم سلم (متفق عليه).',
+        'عن علقمة عن عبد الله بن مسعود رضي الله عنه: «أنَّ رسولَ اللهِ ﷺ صلَّى الظهرَ خمساً، فقيلَ له: أَزِيدَ في الصلاةِ؟ فقال: وما ذاكَ؟ قالوا: صلَّيْتَ خمساً، فثنى رِجلَيْه، واستقبلَ القبلةَ، فسجدَ سجدتينِ ثم سلَّمَ، فلما أقبل علينا بوجهه قال: إنه لو حدث في الصلاة شيء لنبأتكم به، ولكن إنما أنا بشرٌ مثلكم أنسى كما تنسون، فإذا نسيتُ فذكِّروني» (رواه البخاري: ٤٠١ و١٢٢٦، ومسلم: ٥٧٢).',
     evidenceEn:
-        'Ibn Mas\'ud (RA): The Prophet ﷺ prayed 5 rak\'ahs of Dhuhr, then after Salam performed 2 prostrations and gave Salam (Bukhari & Muslim).',
+        'Narrated Alqamah from Abdullah ibn Mas\'ud (RA): The Messenger of Allah ﷺ prayed five rak\'ahs of Dhuhr and was asked: "Has the prayer been increased?" He said: "Why?" They said: "You prayed five." So he bent his legs, faced the Qibla, performed two prostrations, gave Salam, and said: "I am only a human being like you; I forget just as you forget, so when I forget, remind me" (Sahih al-Bukhari 401 & 1226, Sahih Muslim 572).',
   ),
   _SahwCase(
     titleAr: '٢. النقص في الصلاة (ترك واجب)',
@@ -58,9 +58,9 @@ const List<_SahwCase> _kSahwCases = [
     timingBadgeAr: 'قبل السلام',
     timingBadgeEn: 'Before Salam',
     evidenceAr:
-        'حديث عبد الله بن بحينة رضي الله عنه أن النبي ﷺ قام من اثنتين من الظهر لم يجلس بينهما، فلما قضى صلاته سجد سجدتين قبل أن يسلم ثم سلم (متفق عليه).',
+        'عن عبد الرحمن الأعرج عن عبد الله بن بُحَيْنَةَ رضي الله عنه وهو من أصحاب النبي ﷺ: «أنَّ رسولَ اللهِ ﷺ قام في صلاةِ الظهرِ وعليه جلوسٌ (التشهد الأوسط)، فلما أتمَّ صلاتَه سجدَ سجدتينِ يُكَبِّرُ في كلِّ سجدةٍ وهو جالسٌ قبلَ أن يُسلِّمَ، وسجدهما الناسُ معه مكانَ ما نسيَ من الجلوس» (رواه البخاري: ٨٢٩ و١٢٢٤، ومسلم: ٥٧٠).',
     evidenceEn:
-        'Ibn Buhainah (RA): The Prophet ﷺ stood after two rak\'ahs without sitting for Tashahhud, then prostrated twice before Salam (Bukhari & Muslim).',
+        'Narrated Abdur-Rahman al-A\'raj from Abdullah ibn Buhainah (RA): The Messenger of Allah ﷺ stood up after two rak\'ahs of Dhuhr without sitting for the middle Tashahhud; when he finished his prayer, he performed two prostrations saying Allahu Akbar in each while sitting before Salam, and the people prostrated with him in place of the sitting he forgot (Sahih al-Bukhari 829 & 1224, Sahih Muslim 570).',
   ),
   _SahwCase(
     titleAr: '٣. الشك في عدد الركعات (مع غلبة الظن)',
@@ -74,9 +74,9 @@ const List<_SahwCase> _kSahwCases = [
     timingBadgeAr: 'بعد السلام',
     timingBadgeEn: 'After Salam',
     evidenceAr:
-        'قال ﷺ: «وإذا شك أحدكم في صلاته فليتحرَّ الصواب، فليتم عليه، ثم ليسلم، ثم يسجد سجدتين» (متفق عليه).',
+        'عن إبراهيم عن علقمة عن عبد الله بن مسعود رضي الله عنه قال: قال رسول الله ﷺ: «وإذا شكَّ أحدُكم في صلاتِه، فليتَحَرَّ الصَّوابَ، فليُتِمَّ عليه، ثم ليُسلِّمْ، ثم يسجدُ سجدتينِ» (رواه البخاري: ٤٠١، ومسلم: ٥٧٢).',
     evidenceEn:
-        'Prophet ﷺ: "Let him strive to determine what is most likely correct, complete it, give Salam, then prostrate twice" (Bukhari & Muslim).',
+        'Narrated Ibrahim from Alqamah from Abdullah ibn Mas\'ud (RA): The Messenger of Allah ﷺ said: "When one of you has doubt in his prayer, let him strive to determine what is most likely correct, complete his prayer upon that, then give Salam, and then perform two prostrations" (Sahih al-Bukhari 401, Sahih Muslim 572).',
   ),
   _SahwCase(
     titleAr: '٤. الشك في عدد الركعات (بدون ترجيح)',
@@ -90,9 +90,9 @@ const List<_SahwCase> _kSahwCases = [
     timingBadgeAr: 'قبل السلام',
     timingBadgeEn: 'Before Salam',
     evidenceAr:
-        'قال ﷺ: «إذا شك أحدكم في صلاته فلم يدر كم صلى ثلاثاً أم أربعاً فليطرح الشك وليبنِ على ما استيقن، ثم يسجد سجدتين قبل أن يسلم» (رواه مسلم).',
+        'عن عطاء بن يسار عن أبي سعيد الخدري رضي الله عنه قال: قال رسول الله ﷺ: «إذا شكَّ أحدُكم في صلاتِه، فلم يَدْرِ كم صلَّى ثلاثاً أم أربعاً، فليَطْرَحِ الشَّكَّ وليَبْنِ على ما استيقنَ، ثم يسجدُ سجدتينِ قبلَ أن يُسلِّمَ؛ فإن كان صلَّى خمساً شَفَعْنَ له صلاتَه، وإن كان صلَّى إتماماً لأربعٍ كانتا ترغيماً للشيطان» (رواه مسلم: ٥٧١).',
     evidenceEn:
-        'Sahih Muslim: "Let him cast aside doubt and build upon what he is certain of, then prostrate twice before Salam."',
+        'Narrated Ata ibn Yasar from Abu Sa\'id al-Khudri (RA): The Messenger of Allah ﷺ said: "When one of you doubts in his prayer and does not know whether he prayed three or four, let him cast aside doubt and build upon what he is certain of, then prostrate twice before giving Salam; if he had prayed five they will make his prayer even, and if he prayed four completely they will be a humiliation for Shaytan" (Sahih Muslim 571).',
   ),
   _SahwCase(
     titleAr: '٥. نسيان ركن (مثل الركوع أو السجود أو الفاتحة)',
@@ -106,9 +106,9 @@ const List<_SahwCase> _kSahwCases = [
     timingBadgeAr: 'الإتيان بالركن + سجود السهو',
     timingBadgeEn: 'Perform Pillar + Sujood',
     evidenceAr:
-        'حديث ذي اليدين رضي الله عنه أن النبي ﷺ أتم ما بقي من صلاته ثم سجد سجدتي السهو (متفق عليه).',
+        'عن محمد بن سيرين عن أبي هريرة رضي الله عنه قال: «صلَّى بنا رسولُ اللهِ ﷺ إحدى صلاتَيِ العشيِّ (الظهر أو العصر) ركعتين ثم سلَّم... فقال له ذو اليدين: يا رسولَ الله، أَقَصُرَتِ الصلاةُ أم نسيتَ؟ فقال النبي ﷺ: كلُّ ذلك لم يكن! فقال: قد كان بعضُ ذلك يا رسول الله. فأقبل النبي ﷺ على الناس فقال: أَصَدَقَ ذو اليدين؟ فقالوا: نعم يا رسول الله، فأتمَّ النبي ﷺ ما بقيَ من الصلاةِ ثم سجدَ سجدتينِ وهو جالسٌ بعد التسليم» (رواه البخاري: ٤٨٢ و١٢٢٩، ومسلم: ٥٧٣).',
     evidenceEn:
-        'Hadith of Dhul-Yadayn (RA): The Prophet ﷺ completed the missed rak\'ahs and then performed Sujood Al-Sahw (Bukhari & Muslim).',
+        'Narrated Muhammad ibn Sirin from Abu Hurairah (RA): The Messenger of Allah ﷺ led us in one of the two afternoon prayers for two rak\'ahs and gave Salam; Dhul-Yadayn asked: "Has the prayer been shortened or did you forget?" After the people confirmed, the Prophet ﷺ completed the remaining two rak\'ahs, gave Salam, and performed two prostrations of forgetfulness (Sahih al-Bukhari 482 & 1229, Sahih Muslim 573).',
   ),
 ];
 

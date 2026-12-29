@@ -486,9 +486,15 @@ class _QuranScreenState extends State<QuranScreen> {
                                       icon: const Icon(Icons.bookmark_rounded, size: 16, color: Color(0xFFD93848)),
                                       label: Text(
                                         isArabic
-                                            ? 'علامة الوقف (ص ${f(wc.bookmarkedPage!)})'
-                                            : 'Bookmark (p.${wc.bookmarkedPage!})',
-                                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                                            ? (wc.bookmarkedSurah != null && wc.bookmarkedAyah != null
+                                                ? 'الوقف: ${quran.getSurahNameArabic(wc.bookmarkedSurah!)} (${f(wc.bookmarkedAyah!)})'
+                                                : 'علامة الوقف (ص ${f(wc.bookmarkedPage!)})')
+                                            : (wc.bookmarkedSurah != null && wc.bookmarkedAyah != null
+                                                ? 'Stop: ${quran.getSurahName(wc.bookmarkedSurah!)}:${wc.bookmarkedAyah}'
+                                                : 'Bookmark (p.${wc.bookmarkedPage!})'),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
                                       ),
                                     ),
                                   ),

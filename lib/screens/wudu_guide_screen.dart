@@ -54,8 +54,10 @@ const List<_WuduStep> _kWuduSteps = [
         'Make intention in your heart, say "Bismillah", and wash both hands up to the wrists three times including between the fingers.',
     tipAr: 'تنبيه: النية محلها القلب وهي فرض، أما التسمية وغسل الكفين في البداية فسُنّة.',
     tipEn: 'Tip: Intention in the heart is Fard; Bismillah and initial handwashing are Sunnah.',
-    evidenceAr: 'قال ﷺ: «إنما الأعمال بالنيات»، وحديث عثمان: «فغسل كفيه ثلاث مرات» (متفق عليه).',
-    evidenceEn: 'Bukhari & Muslim: "Actions are judged by intentions" & Hadith of Uthman (RA).',
+    evidenceAr:
+        'عن عمر بن الخطاب رضي الله عنه قال: سمعت رسول الله ﷺ يقول: «إنَّما الأَعمالُ بالنِّيَّاتِ، وإنَّما لكلِّ امرئٍ ما نَوى...» (رواه البخاري: ١، ومسلم: ١٩٠٧). وعن حمران مولى عثمان رضي الله عنه: «أنه رأى عثمان بن عفان دعا بإناء فأفرغ على كفيه ثلاث مرار فغسلهما... ثم قال: رأيت رسول الله ﷺ توضأ نحو وضوئي هذا» (رواه البخاري: ١٥٩، ومسلم: ٢٢٦).',
+    evidenceEn:
+        'Narrated Umar ibn Al-Khattab (RA): The Messenger of Allah ﷺ said: "Actions are judged by intentions..." (Sahih al-Bukhari 1, Sahih Muslim 1907). And Humran reported Uthman ibn Affan (RA) washed his hands three times and said: "I saw the Messenger of Allah ﷺ perform Wudu like this" (Bukhari 159, Muslim 226).',
   ),
   _WuduStep(
     step: 2,
@@ -71,8 +73,10 @@ const List<_WuduStep> _kWuduSteps = [
         'Take water in your right hand to rinse your mouth thoroughly, sniff water gently into the nose and blow it out using your left hand (3x).',
     tipAr: 'تنبيه: يُسنّ المبالغة في الاستنشاق إلا إذا كنت صائماً فتستنشق برفق.',
     tipEn: 'Tip: Be thorough when sniffing water unless you are fasting.',
-    evidenceAr: 'حديث عثمان رضي الله عنه: «ثم تمضمض واستنشق واستنثر ثلاث مرات» (متفق عليه).',
-    evidenceEn: 'Bukhari & Muslim: "Then he rinsed his mouth and nose three times."',
+    evidenceAr:
+        'عن حمران مولى عثمان رضي الله عنه في صفة وضوء النبي ﷺ: «ثم أدخل يمينه في الإناء فمضمض واستنشق واستنثر» (رواه البخاري: ١٥٩، ومسلم: ٢٢٦). وعن لقيط بن صبرة رضي الله عنه أن النبي ﷺ قال: «أَسْبِغِ الْوُضُوءَ، وَخَلِّلْ بَيْنَ الْأَصَابِعِ، وَبَالِغْ فِي الِاسْتِنْشَاقِ إِلَّا أَنْ تَكُونَ صَائِماً» (رواه أبو داود: ١٤٢، والترمذي: ٧٨٨، وصححه الألباني).',
+    evidenceEn:
+        'Narrated Humran (RA): Uthman rinsed his mouth and nose three times showing the Prophet\'s ﷺ Wudu (Bukhari 159, Muslim 226). Narrated Laqit ibn Sabirah (RA): The Prophet ﷺ said: "Perform Wudu thoroughly, wash between the fingers, and exaggerate in sniffing water unless you are fasting" (Abu Dawud 142, Tirmidhi 788).',
   ),
   _WuduStep(
     step: 3,
@@ -88,8 +92,10 @@ const List<_WuduStep> _kWuduSteps = [
         'Wash your entire face from the hairline down to the chin and from ear to ear, running wet fingers through a thick beard.',
     tipAr: 'خطأ شائع: ترك جوانب الوجه أمام الأذنين أو أسفل الذقن جافاً يبطل الوضوء.',
     tipEn: 'Common mistake: Leaving the sides near the ears or under the chin dry.',
-    evidenceAr: 'قال الله تعالى: ﴿إِذَا قُمْتُمْ إِلَى الصَّلَاةِ فَاغْسِلُوا وُجُوهَكُمْ﴾ (المائدة: ٦).',
-    evidenceEn: 'Quran (Al-Ma\'idah 5:6): "Wash your faces..."',
+    evidenceAr:
+        'قال الله تعالى: ﴿يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا قُمْتُمْ إِلَى الصَّلَاةِ فَاغْسِلُوا وُجُوهَكُمْ﴾ (سورة المائدة: ٦). وعن حمران مولى عثمان رضي الله عنه: «ثم غسل وجهه ثلاثاً... ثم قال: رأيت رسول الله ﷺ توضأ نحو وضوئي هذا» (رواه البخاري: ١٥٩، ومسلم: ٢٢٦). وعن أنس بن مالك رضي الله عنه أن رسول الله ﷺ كان إذا توضأ أخذ كفاً من ماء فأدخله تحت حنكه فخلل به لحيته، وقال: «هكذا أمرني ربي عز وجل» (رواه أبو داود: ١٤٥، وصححه الألباني).',
+    evidenceEn:
+        'Quran (Al-Ma\'idah 5:6): "O you who believe, when you rise to prayer, wash your faces..." And Humran (RA) reported Uthman washed his face three times as the Prophet ﷺ did (Bukhari 159, Muslim 226). Anas (RA) reported the Prophet ﷺ ran wet fingers through his beard (Abu Dawud 145).',
   ),
   _WuduStep(
     step: 4,
@@ -105,8 +111,10 @@ const List<_WuduStep> _kWuduSteps = [
         'Start with the right arm from fingertips including the entire elbow (3x), then the left arm (3x).',
     tipAr: 'خطأ شائع: غسل الساعد فقط ونسيان الكف أو عدم إدخال المرفق كاملاً في الغسل.',
     tipEn: 'Common mistake: Forgetting to include the hand or leaving the elbow dry.',
-    evidenceAr: 'قال الله تعالى: ﴿وَأَيْدِيَكُمْ إِلَى الْمَرَافِقِ﴾ (المائدة: ٦).',
-    evidenceEn: 'Quran (Al-Ma\'idah 5:6): "...and your forearms to the elbows."',
+    evidenceAr:
+        'قال الله تعالى: ﴿وَأَيْدِيَكُمْ إِلَى الْمَرَافِقِ﴾ (سورة المائدة: ٦). وعن نعيم بن عبد الله المجمر عن أبي هريرة رضي الله عنه: «أنه توضأ فغسل وجهه فأسبغ الوضوء، ثم غسل يده اليمنى حتى أشرع في العضد، ثم يده اليسرى حتى أشرع في العضد... ثم قال: هكذا رأيت رسول الله ﷺ يتوضأ» (رواه مسلم: ٢٤٦).',
+    evidenceEn:
+        'Quran (Al-Ma\'idah 5:6): "...and your forearms to the elbows." Narrated Nu\'aym from Abu Hurairah (RA): He washed his right arm up into the upper arm, then his left arm, and said: "Thus I saw the Messenger of Allah ﷺ perform Wudu" (Sahih Muslim 246).',
   ),
   _WuduStep(
     step: 5,
@@ -122,8 +130,10 @@ const List<_WuduStep> _kWuduSteps = [
         'With wet hands, wipe from the front of the head back to the nape of the neck and return to the front — this counts as one wipe.',
     tipAr: 'تنبيه مهم: الرأس يُمسح مرة واحدة فقط ولا يُكرر ثلاث مرات كباقي الأعضاء.',
     tipEn: 'Important: The head is wiped once only, not three times.',
-    evidenceAr: 'قال تعالى: ﴿وَامْسَحُوا بِرُءُوسِكُمْ﴾، وحديث عبد الله بن زيد (متفق عليه).',
-    evidenceEn: 'Quran (Al-Ma\'idah 5:6) & Bukhari/Muslim (Hadith of Abdullah ibn Zayd).',
+    evidenceAr:
+        'قال الله تعالى: ﴿وَامْسَحُوا بِرُءُوسِكُمْ﴾ (سورة المائدة: ٦). وعن عمرو بن يحيى المازني عن أبيه عن عبد الله بن زيد رضي الله عنه في صفة وضوء النبي ﷺ: «ثم مسح رأسه بيديه، فأقبل بهما وأدبر، بدأ بمقدَّم رأسه حتى ذهب بهما إلى قفاه، ثم ردَّهما إلى المكان الذي بدأ منه» (رواه البخاري: ١٨٥، ومسلم: ٢٣٥).',
+    evidenceEn:
+        'Quran (Al-Ma\'idah 5:6): "...and wipe over your heads." Narrated Abdullah ibn Zayd (RA): "Then he ﷺ wiped his head with both hands, moving them forward and backward — starting from the front of his head to his nape, then returning them to where he started" (Bukhari 185, Muslim 235).',
   ),
   _WuduStep(
     step: 6,
@@ -139,8 +149,10 @@ const List<_WuduStep> _kWuduSteps = [
         'Using the remaining moisture from wiping the head, wipe inside the ears with index fingers and behind them with thumbs once.',
     tipAr: 'تنبيه: لا تحتاج لأخذ ماء جديد للأذنين، بل يُمسحان ببقية ماء الرأس.',
     tipEn: 'Tip: No fresh water is required; use the remaining moisture from the head.',
-    evidenceAr: 'حديث ابن عباس رضي الله عنهما: «ومسح برأسه وأذنيه ظاهرهما وباطنهما» (الترمذي).',
-    evidenceEn: 'At-Tirmidhi: Ibn Abbas (RA) reported the Prophet ﷺ wiped his head and ears inside and out.',
+    evidenceAr:
+        'عن عبد الله بن عباس رضي الله عنهما أنه وصف وضوء رسول الله ﷺ قال: «ثم مسح برأسه وأذنيه: باطنهما بالسبابتين، وظاهرهما بإبهاميه، فمسح ظاهرهما وباطنهما» (رواه النسائي: ١٠٢، وابن ماجه: ٤٣٩، والترمذي: ٣٦ وقال: حديث حسن صحيح).',
+    evidenceEn:
+        'Narrated Abdullah ibn Abbas (RA) describing the Wudu of the Messenger of Allah ﷺ: "Then he wiped his head and both ears — inside them with his index fingers and outside them with his thumbs" (An-Nasa\'i 102, Ibn Majah 439, At-Tirmidhi 36 — Hasan Sahih).',
   ),
   _WuduStep(
     step: 7,
@@ -156,8 +168,10 @@ const List<_WuduStep> _kWuduSteps = [
         'Wash the right foot thoroughly between the toes up to and including both ankles and the heel (3x), then the left foot (3x).',
     tipAr: 'خطأ شائع: إهمال مؤخرة القدم (العَقِب)؛ فقد قال ﷺ: «ويلٌ للأعقاب من النار».',
     tipEn: 'Common mistake: Missing the back of the heels — make sure water covers the entire heel.',
-    evidenceAr: 'قال الله تعالى: ﴿وَأَرْجُلَكُمْ إِلَى الْكَعْبَيْنِ﴾ (المائدة: ٦).',
-    evidenceEn: 'Quran (Al-Ma\'idah 5:6): "...and wash your feet to the ankles."',
+    evidenceAr:
+        'قال الله تعالى: ﴿وَأَرْجُلَكُمْ إِلَى الْكَعْبَيْنِ﴾ (سورة المائدة: ٦). وعن عبد الله بن عمرو رضي الله عنهما قال: «تخلَّف عنا النبي ﷺ في سفرة سافرناها فأدركنا وقد أرهقتنا الصلاة ونحن نتوضأ فجعلنا نمسح على أرجلنا، فنادى بأعلى صوته: وَيْلٌ لِلْأَعْقَابِ مِنَ النَّارِ — مرتين أو ثلاثاً» (رواه البخاري: ٦٠، ومسلم: ٢٤١).',
+    evidenceEn:
+        'Quran (Al-Ma\'idah 5:6): "...and wash your feet to the ankles." Narrated Abdullah ibn Amr (RA): The Prophet ﷺ saw people washing their feet hastily and called out at the top of his voice two or three times: "Woe to the heels from the Fire!" (Bukhari 60, Muslim 241).',
   ),
   _WuduStep(
     step: 8,
@@ -173,8 +187,10 @@ const List<_WuduStep> _kWuduSteps = [
         'After completing Wudu, recite the Shahadah and ask Allah to make you among the repentant and purified.',
     tipAr: 'فضل عظيم: تُفتح لقائله أبواب الجنة الثمانية يدخل من أيها شاء.',
     tipEn: 'Great reward: All eight gates of Paradise are opened for whoever recites it.',
-    evidenceAr: 'رواه مسلم والترمذي عن عمر بن الخطاب رضي الله عنه.',
-    evidenceEn: 'Sahih Muslim & At-Tirmidhi (narrated by Umar ibn Al-Khattab RA).',
+    evidenceAr:
+        'عن عقبة بن عامر عن عمر بن الخطاب رضي الله عنه قال: قال رسول الله ﷺ: «ما منكم من أحدٍ يتوضأ فيُبْلِغُ — أو فيُسْبِغُ — الوضوءَ، ثم يقول: أشهدُ أنْ لا إلهَ إلا اللهُ وأنَّ محمداً عبدُ اللهِ ورسولُه، إلا فُتِحَتْ له أبوابُ الجنةِ الثمانيةُ يدخلُ من أيِّها شاءَ» (رواه مسلم: ٢٣٤). وزاد الترمذي (٥٥): «اللهم اجعلني من التوابين واجعلني من المتطهرين».',
+    evidenceEn:
+        'Narrated Uqbah ibn Amir from Umar ibn Al-Khattab (RA): The Messenger of Allah ﷺ said: "None of you performs Wudu thoroughly and then says: Ashhadu an la ilaha illallah wa anna Muhammadan abduhu wa rasuluh, except that the eight gates of Paradise are opened for him to enter whichever he wills" (Sahih Muslim 234; At-Tirmidhi 55 adds: "Allahummaj\'alni minat-tawwabin waj\'alni minal-mutatahhirin").',
   ),
 ];
 

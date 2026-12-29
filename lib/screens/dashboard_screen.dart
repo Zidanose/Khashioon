@@ -4,6 +4,7 @@ import '../core/theme/app_theme.dart';
 import '../services/settings_service.dart';
 import '../services/wird_and_stats_service.dart';
 import 'mushaf_page_reader_screen.dart';
+import 'prayer_guide_screen.dart';
 import 'sahw_guide_screen.dart';
 import 'wudu_guide_screen.dart';
 
@@ -335,14 +336,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
                 const SizedBox(height: 16),
 
-                // بطاقات الدليل التفاعلي (الوضوء المتحرك + سجود السهو)
+                // بطاقات الدليل التفاعلي (صفة الصلاة + الوضوء + سجود السهو)
+                _InteractiveGuideCard(
+                  icon: Icons.mosque_rounded,
+                  title: isArabic ? 'صفة الصلاة الصحيحة' : 'How to Pray Properly',
+                  subtitle: isArabic
+                      ? 'شرح مصوّر خطوة بخطوة بالأحاديث الكاملة'
+                      : 'Illustrated steps with full Hadiths',
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => PrayerGuideScreen(
+                          settingsController: widget.settingsController,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 10),
                 Row(
                   children: [
                     Expanded(
                       child: _InteractiveGuideCard(
                         icon: Icons.water_drop_rounded,
-                        title: isArabic ? 'الوضوء التفاعلي' : 'Interactive Wudu',
-                        subtitle: isArabic ? 'خطوة بخطوة بحركة' : 'Animated steps',
+                        title: isArabic ? 'صفة الوضوء' : 'Wudu Guide',
+                        subtitle: isArabic ? 'خطوة بخطوة بالصور' : 'Illustrated steps',
                         onTap: () {
                           Navigator.of(context).push(
                             MaterialPageRoute<void>(
@@ -359,7 +377,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       child: _InteractiveGuideCard(
                         icon: Icons.rule_rounded,
                         title: isArabic ? 'سجود السهو' : 'Sujood Al-Sahw',
-                        subtitle: isArabic ? 'الأحكام بالأدلة' : 'Rules & Hadith',
+                        subtitle: isArabic ? 'الأحكام بالأحاديث' : 'Rules & Hadith',
                         onTap: () {
                           Navigator.of(context).push(
                             MaterialPageRoute<void>(

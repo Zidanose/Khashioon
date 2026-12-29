@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+hvrimport 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// خدمة خطة الورد اليومي للقرآن + تتبع الصفحات المكتملة بالضغط المطوّل + إحصائيات الإنجاز.
@@ -21,6 +21,8 @@ class WirdAndStatsController extends ChangeNotifier {
   static const _kAdhkarTodayCount = 'stats_adhkar_today';
   static const _kAdhkarTodayDate = 'stats_adhkar_today_date';
   static const _kBookmarkPage = 'mushaf_ribbon_bookmark_page';
+  static const _kBookmarkSurah = 'mushaf_ribbon_bookmark_surah';
+  static const _kBookmarkAyah = 'mushaf_ribbon_bookmark_ayah';
 
   bool _wirdActive = true;
   int _targetDays = 30;
@@ -29,6 +31,8 @@ class WirdAndStatsController extends ChangeNotifier {
   int _todayStartPage = 1;
   int _currentPage = 1;
   int? _bookmarkedPage;
+  int? _bookmarkedSurah;
+  int? _bookmarkedAyah;
   final Set<int> _completedPages = <int>{};
   int _monthlyKhatmahs = 0;
   int _totalKhatmahs = 0;
@@ -42,6 +46,8 @@ class WirdAndStatsController extends ChangeNotifier {
   int get reminderMinute => _reminderMinute;
   int get currentPage => _currentPage;
   int? get bookmarkedPage => _bookmarkedPage;
+  int? get bookmarkedSurah => _bookmarkedSurah;
+  int? get bookmarkedAyah => _bookmarkedAyah;
   int get monthlyKhatmahs => _monthlyKhatmahs;
   int get totalKhatmahs => _totalKhatmahs;
   int get monthlyTasbeeh => _monthlyTasbeeh;
@@ -111,6 +117,8 @@ class WirdAndStatsController extends ChangeNotifier {
     _todayStartPage =
         (prefs.getInt(_kWirdStartPage) ?? _currentPage).clamp(1, totalMushafPages);
     _bookmarkedPage = prefs.getInt(_kBookmarkPage);
+    _bookmarkedSurah = prefs.getInt(_kBookmarkSurah);
+    _bookmarkedAyah = prefs.getInt(_kBookmarkAyah);
     _totalKhatmahs = prefs.getInt(_kKhatmahTotal) ?? 0;
 
     final rawCompleted = prefs.getStringList(_kCompletedPages) ?? const [];
@@ -223,11 +231,46 @@ class WirdAndStatsController extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     if (_bookmarkedPage == page) {
       _bookmarkedPage = null;
+      _bookmarkedSurah = null;
+      _bookmarkedAyah = null;
       await prefs.remove(_kBookmarkPage);
+      await prefs.remove(_kBookmarkSurah);
+      await prefs.remove(_kBookmarkAyah);
     } else {
       _bookmarkedPage = page.clamp(1, totalMushafPages);
+      _bookmarkedSurah = null;
+      _bookmarkedAyah = null;
       await prefs.setInt(_kBookmarkPage, _bookmarkedPage!);
+      await prefs.remove(_kBookmarkSurah);
+      await prefs.remove(_kBookmarkAyah);
     }
+    notifyListeners();
+  }
+
+  /// حفظ علامة الوقف بدقة عند آية محددة (الصفحة + السورة + رقم الآية).
+  Future<void> setBookmarkAyah({
+    required int page,
+    required int surah,
+    required int ayah,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    _bookmarkedPage = page.clamp(1, totalMushafPages);
+    _bookmarkedSurah = surah;
+    _bookmarkedAyah = ayah;
+    await prefs.setInt(_kBookmarkPage, _bookmarkedPage!);
+    await prefs.setInt(_kBookmarkSurah, surah);
+    await prefs.setInt(_kBookmarkAyah, ayah);
+    notifyListeners();
+  }
+
+  Future<void> clearBookmark() async {
+    final prefs = await SharedPreferences.getInstance();
+    _bookmarkedPage = null;
+    _bookmarkedSurah = null;
+    _bookmarkedAyah = null;
+    await prefs.remove(_kBookmarkPage);
+    await prefs.remove(_kBookmarkSurah);
+    await prefs.remove(_kBookmarkAyah);
     notifyListeners();
   }
 

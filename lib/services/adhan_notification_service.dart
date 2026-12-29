@@ -1,4 +1,8 @@
+import 'dart:io' show Platform;
+
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
@@ -39,6 +43,9 @@ class AdhanNotificationService {
 
   static final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
+  static const MethodChannel _androidAlarmChannel =
+      MethodChannel('com.fathakkir/adhan_alarm');
+  static final AudioPlayer _fullAdhanPlayer = AudioPlayer();
   static bool _initialized = false;
 
   static const _channelId = 'khashioon_adhan_channel';
@@ -68,6 +75,18 @@ class AdhanNotificationService {
       );
       await _plugin.initialize(
         const InitializationSettings(android: androidInit, iOS: iosInit),
+        onDidReceiveNotificationResponse: (response) async {
+          final payload = response.payload;
+          if (payload != null && payload.startsWith('adhan:')) {
+            final assetPath = payload.substring('adhan:'.length);
+            if (assetPath.isNotEmpty) {
+              try {
+                await _fullAdhanPlayer.stop();
+                await _fullAdhanPlayer.play(AssetSource(assetPath));
+              } catch (_) {}
+            }
+          }
+        },
       );
       _initialized = true;
     } catch (e) {
@@ -105,6 +124,49 @@ class AdhanNotificationService {
       var id = 100;
 
       final voice = controller.selectedVoice;
+
+      // على أندرويد: نستخدم خدمة الأذان الخلفية (Foreground Service + AlarmManager)
+      // لتشغيل الأذان كاملاً بدون انقطاع حتى لو اختفى الإشعار المنبثق أو أُطفئت الشاشة.
+      if (!kIsWeb && Platform.isAndroid) {
+        if (voice.rawResourceName != null) {
+          final alarmItems = <Map<String, Object>>[];
+          for (final day in days) {
+            for (final entry in controller.entriesForDate(day)) {
+              if (!entry.hasAdhanToggle) continue;
+              if (!controller.isAlertEnabled(entry.key)) continue;
+              if (!entry.time.isAfter(now.add(const Duration(seconds: 5)))) {
+                continue;
+              }
+              final name = _prayerLabel(entry.key, isArabic: isArabic);
+              alarmItems.add({
+                'triggerAtMillis': entry.time.millisecondsSinceEpoch,
+                'title': isArabic
+                    ? 'حان الآن موعد صلاة $name'
+                    : 'Time for $name Prayer',
+                'body': isArabic
+                    ? 'حيّ على الصلاة — افتح خَاشِعُونَ للصلاة بخشوع'
+                    : 'Open Khashi\'oon for a calm, focused prayer',
+                'rawName': voice.rawResourceName!,
+                'stopLabel': isArabic ? 'إيقاف الأذان' : 'Stop Adhan',
+              });
+            }
+          }
+          try {
+            await _androidAlarmChannel.invokeMethod<void>(
+              'scheduleAdhanAlarms',
+              {'items': alarmItems},
+            );
+            return;
+          } catch (e) {
+            debugPrint('Native Android Adhan alarm fallback: $e');
+          }
+        } else {
+          try {
+            await _androidAlarmChannel.invokeMethod<void>('cancelAdhanAlarms');
+          } catch (_) {}
+        }
+      }
+
       final channelId = '${_channelId}_v2_${voice.id}';
       final androidSound = voice.rawResourceName != null
           ? RawResourceAndroidNotificationSound(voice.rawResourceName!)
@@ -171,6 +233,7 @@ class AdhanNotificationService {
               : 'Open Khashi\'oon for a calm, focused prayer';
 
           final notifId = id++;
+          final payload = voice.assetPath != null ? 'adhan:${voice.assetPath}' : null;
           try {
             await _plugin.zonedSchedule(
               notifId,
@@ -178,6 +241,7 @@ class AdhanNotificationService {
               body,
               scheduled,
               details,
+              payload: payload,
               androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
               uiLocalNotificationDateInterpretation:
                   UILocalNotificationDateInterpretation.absoluteTime,
@@ -189,6 +253,7 @@ class AdhanNotificationService {
               body,
               scheduled,
               details,
+              payload: payload,
               androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
               uiLocalNotificationDateInterpretation:
                   UILocalNotificationDateInterpretation.absoluteTime,

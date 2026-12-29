@@ -30,6 +30,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private val dndChannelName = "com.fathakkir/dnd"
     private val bubbleChannelName = "com.fathakkir/adhkar_bubble"
+    private val adhanAlarmChannelName = "com.fathakkir/adhan_alarm"
     private var previousFilter: Int? = null
     private var activeBubbleView: View? = null
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -147,6 +148,33 @@ class MainActivity : FlutterActivity() {
                         val text = call.argument<String>("text")
                             ?: "صلِّ على النبي محمد، وحّد الله، لا إله إلا الله"
                         VoiceDhikrReceiver.speakOnce(this, text)
+                        result.success(true)
+                    }
+
+                    else -> result.notImplemented()
+                }
+            }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, adhanAlarmChannelName)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "scheduleAdhanAlarms" -> {
+                        @Suppress("UNCHECKED_CAST")
+                        val items = (call.argument<List<Map<String, Any?>>>("items")) ?: emptyList()
+                        AdhanAlarmReceiver.scheduleAll(this, items)
+                        result.success(true)
+                    }
+
+                    "cancelAdhanAlarms" -> {
+                        AdhanAlarmReceiver.cancelAll(this)
+                        result.success(true)
+                    }
+
+                    "stopAdhanNow" -> {
+                        val stopIntent = Intent(this, AdhanPlaybackService::class.java).apply {
+                            action = AdhanPlaybackService.ACTION_STOP
+                        }
+                        startService(stopIntent)
                         result.success(true)
                     }
 
