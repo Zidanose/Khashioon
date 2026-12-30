@@ -138,7 +138,7 @@ class SahwGuideScreen extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.emeraldSurface,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.goldDim),
+                border: Border.all(color: AppColors.emeraldBorder),
               ),
               child: Text(
                 isArabic
@@ -181,7 +181,7 @@ class SahwGuideScreen extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: AppColors.emeraldSurface,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.gold),
+                            border: Border.all(color: AppColors.emeraldBorder),
                           ),
                           child: Text(
                             isArabic ? c.timingBadgeAr : c.timingBadgeEn,

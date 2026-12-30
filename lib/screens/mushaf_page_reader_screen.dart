@@ -316,7 +316,7 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
                             child: OutlinedButton.icon(
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppColors.goldSoft,
-                                side: const BorderSide(color: AppColors.gold),
+                                side: const BorderSide(color: AppColors.emeraldBorder),
                                 padding: const EdgeInsets.symmetric(vertical: 13),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),
@@ -420,7 +420,7 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
                             decoration: BoxDecoration(
                               color: AppColors.emeraldDeep,
                               borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: AppColors.goldDim),
+                              border: Border.all(color: AppColors.emeraldBorder),
                             ),
                             child: loadingTafsir
                                 ? const Center(
@@ -775,8 +775,13 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
     await prefs.setBool(_kMushafNightMode, _nightPaper);
   }
 
-  static String _mushafPageUrl(int pageNumber) =>
-      'https://cdn.jsdelivr.net/gh/QuranHub/quran-pages-images@main/kfgqpc/hafs-wasat/$pageNumber.jpg';
+  static String _mushafPageUrl(int pageNumber) {
+    if (pageNumber <= 2) {
+      final padded = pageNumber.toString().padLeft(3, '0');
+      return 'https://files.quran.app/hafs/madani/width_1024/page$padded.png';
+    }
+    return 'https://cdn.jsdelivr.net/gh/QuranHub/quran-pages-images@main/kfgqpc/hafs-wasat/$pageNumber.jpg';
+  }
 
   void _precacheSurroundingPages(int centerPage) {
     if (!mounted) return;
@@ -824,7 +829,7 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
           backgroundColor: AppColors.emeraldSurface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
-            side: const BorderSide(color: AppColors.goldDim),
+            side: const BorderSide(color: AppColors.emeraldBorder),
           ),
           title: Text(
             alreadyDone
@@ -1183,9 +1188,8 @@ class _FullScreenMushafPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pageData = quran.getPageData(pageNumber);
-    // مصحف مجمع الملك فهد بالمدينة المنورة (خط الشيخ عثمان طه الأصلي بأرقام آيات ملوّنة واضحة للعين)
-    final mushafImageUrl =
-        'https://cdn.jsdelivr.net/gh/QuranHub/quran-pages-images@main/kfgqpc/hafs-wasat/$pageNumber.jpg';
+    // صفحات ١–٢ بدون إطار زخرفي نهائياً، وصفحات ٣–٦٠٤ من مصحف مجمع الملك فهد بأرقام آيات ملوّنة ومقصوصة الحواف تماماً
+    final mushafImageUrl = _MushafPageReaderScreenState._mushafPageUrl(pageNumber);
 
     // 3 ألوان ذكية لورق المصحف: أخضر هادئ للمكتمل • ذهبي دافئ لورد اليوم • كريمي أصلي للباقي
     final Color paperBg = nightPaper
@@ -1324,24 +1328,26 @@ class _FullScreenMushafPage extends StatelessWidget {
       errorBuilder: (_, __, ___) => offlineFallback(),
     );
 
-    // قصّ الإطار الخارجي برفق في صفحات المتن (٣..٦٠٤) حتى يملأ النص الشاشة من الحافة للحافة
+    // قصّ الإطار الخارجي بالكامل في صفحات المتن (٣..٦٠٤) حتى لا يظهر أي فريم ذهبي أو زخرفي نهائياً
     if (pageNumber > 2) {
       rawImg = ClipRect(
         child: Transform.scale(
-          scaleX: 1.15,
-          scaleY: 1.11,
+          scaleX: 1.22,
+          scaleY: 1.19,
           child: rawImg,
         ),
       );
     }
 
-    // مزج خلفية الصفحة البيضاء بسلاسة مع لون ورق الورد (كريمي / ذهبي / أخضر مكتمل) مع بقاء أرقام الآيات ملوّنة
+    // مزج خلفية الصفحة بسلاسة مع لون ورق الورد (كريمي / ذهبي / أخضر مكتمل) مع بقاء أرقام الآيات ملوّنة
     final Widget mushafImg = nightPaper
         ? ColorFiltered(colorFilter: invertMatrix, child: rawImg)
-        : ColorFiltered(
-            colorFilter: ColorFilter.mode(paperBg, BlendMode.multiply),
-            child: rawImg,
-          );
+        : (pageNumber <= 2
+            ? rawImg
+            : ColorFiltered(
+                colorFilter: ColorFilter.mode(paperBg, BlendMode.multiply),
+                child: rawImg,
+              ));
 
     final firstSurah = pageData.isNotEmpty ? (pageData.first['surah'] as int) : 1;
     final firstVerse = pageData.isNotEmpty ? (pageData.first['start'] as int) : 1;
@@ -1398,7 +1404,7 @@ class _FullScreenMushafPage extends StatelessWidget {
                                 ? AppColors.emeraldCard
                                 : const Color(0xFFF3DFA6),
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: AppColors.gold, width: 0.9),
+                            border: Border.all(color: AppColors.emeraldBorder),
                           ),
                           child: Text(
                             isArabic ? 'ورد اليوم' : 'Today\'s Wird',
@@ -1565,7 +1571,7 @@ class _MushafDuaLastPage extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: nightPaper ? AppColors.emeraldCard : const Color(0xFF0D261E),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.gold, width: 1.2),
+                  border: Border.all(color: AppColors.emeraldBorder),
                 ),
                 child: const Text(
                   'دُعَاءُ خَتْمِ الْقُرْآنِ الْكَرِيمِ',

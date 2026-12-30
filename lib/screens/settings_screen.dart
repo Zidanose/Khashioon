@@ -108,9 +108,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                   color: AppColors.emeraldCard,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: _isNearNow
-                        ? AppColors.gold
-                        : AppColors.emeraldBorder,
+                    color: AppColors.emeraldBorder,
                   ),
                 ),
                 child: Row(
@@ -368,7 +366,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                         child: OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.goldSoft,
-                            side: const BorderSide(color: AppColors.goldDim),
+                            side: const BorderSide(color: AppColors.emeraldBorder),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),

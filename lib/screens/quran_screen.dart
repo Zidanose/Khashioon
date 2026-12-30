@@ -192,7 +192,7 @@ class _QuranScreenState extends State<QuranScreen> {
                                 ),
                                 focusedBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(14),
-                                  borderSide: const BorderSide(color: AppColors.gold),
+                                  borderSide: const BorderSide(color: AppColors.emeraldBorder),
                                 ),
                               ),
                               onChanged: (val) {
@@ -275,7 +275,7 @@ class _QuranScreenState extends State<QuranScreen> {
                           decoration: BoxDecoration(
                             color: AppColors.emeraldCard,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: AppColors.goldDim),
+                            border: Border.all(color: AppColors.emeraldBorder),
                           ),
                           child: Row(
                             children: [
@@ -426,7 +426,7 @@ class _QuranScreenState extends State<QuranScreen> {
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: AppColors.gold),
+                          border: Border.all(color: AppColors.emeraldBorder),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -504,7 +504,7 @@ class _QuranScreenState extends State<QuranScreen> {
                                   child: OutlinedButton.icon(
                                     style: OutlinedButton.styleFrom(
                                       foregroundColor: AppColors.goldSoft,
-                                      side: const BorderSide(color: AppColors.goldDim),
+                                      side: const BorderSide(color: AppColors.emeraldBorder),
                                       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(12),
@@ -568,7 +568,7 @@ class _QuranScreenState extends State<QuranScreen> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
-                        borderSide: const BorderSide(color: AppColors.goldDim),
+                        borderSide: const BorderSide(color: AppColors.emeraldBorder),
                       ),
                     ),
                   ),
@@ -604,7 +604,7 @@ class _QuranScreenState extends State<QuranScreen> {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(
-                                color: inWird ? AppColors.gold : AppColors.emeraldBorder,
+                                color: AppColors.emeraldBorder,
                               ),
                             ),
                             child: Row(
@@ -617,7 +617,7 @@ class _QuranScreenState extends State<QuranScreen> {
                                     color: AppColors.emeraldCard,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
-                                      color: inWird ? AppColors.gold : AppColors.emeraldBorder,
+                                      color: AppColors.emeraldBorder,
                                     ),
                                   ),
                                   child: Text(
@@ -661,7 +661,7 @@ class _QuranScreenState extends State<QuranScreen> {
                                     decoration: BoxDecoration(
                                       color: AppColors.emeraldSurface,
                                       borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(color: AppColors.gold),
+                                      border: Border.all(color: AppColors.emeraldBorder),
                                     ),
                                     child: Text(
                                       isArabic ? 'الورد' : 'Wird',

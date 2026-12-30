@@ -158,7 +158,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                                 ? BoxDecoration(
                                     color: AppColors.emeraldSurface,
                                     borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(color: AppColors.goldDim),
+                                    border: Border.all(color: AppColors.emeraldBorder),
                                   )
                                 : null,
                             child: Column(

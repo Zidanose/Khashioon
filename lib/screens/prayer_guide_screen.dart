@@ -416,7 +416,7 @@ class _PrayerGuideScreenState extends State<PrayerGuideScreen> {
                                       decoration: BoxDecoration(
                                         color: AppColors.emeraldDeep.withValues(alpha: 0.88),
                                         borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(color: AppColors.gold),
+                                        border: Border.all(color: AppColors.emeraldBorder),
                                       ),
                                       child: Text(
                                         isArabic
@@ -485,7 +485,7 @@ class _PrayerGuideScreenState extends State<PrayerGuideScreen> {
                                     decoration: BoxDecoration(
                                       color: AppColors.emeraldSurface,
                                       borderRadius: BorderRadius.circular(14),
-                                      border: Border.all(color: AppColors.goldDim),
+                                      border: Border.all(color: AppColors.emeraldBorder),
                                     ),
                                     child: Text(
                                       isArabic
@@ -519,7 +519,7 @@ class _PrayerGuideScreenState extends State<PrayerGuideScreen> {
                                     decoration: BoxDecoration(
                                       color: const Color(0x22D4AF37),
                                       borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(color: AppColors.goldDim),
+                                      border: Border.all(color: AppColors.emeraldBorder),
                                     ),
                                     child: Text(
                                       isArabic ? s.tipAr : s.tipEn,
@@ -821,7 +821,7 @@ class _RuleCard extends StatelessWidget {
         color: AppColors.emeraldCard,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: highlight ? AppColors.gold : AppColors.emeraldBorder,
+          color: AppColors.emeraldBorder,
         ),
       ),
       child: Column(

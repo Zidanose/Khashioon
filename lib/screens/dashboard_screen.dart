@@ -139,7 +139,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   decoration: BoxDecoration(
                     color: AppColors.emeraldCard,
                     borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: AppColors.goldDim),
+                    border: Border.all(color: AppColors.emeraldBorder),
                   ),
                   child: Row(
                     children: [
@@ -522,7 +522,7 @@ class _InteractiveGuideCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.emeraldSurface,
                   borderRadius: BorderRadius.circular(13),
-                  border: Border.all(color: AppColors.goldDim),
+                  border: Border.all(color: AppColors.emeraldBorder),
                 ),
                 child: Icon(icon, color: AppColors.goldSoft, size: 22),
               ),

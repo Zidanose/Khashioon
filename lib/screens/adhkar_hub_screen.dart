@@ -120,7 +120,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                 color: AppColors.emeraldSurface,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: _popupEnabled ? AppColors.gold : AppColors.emeraldBorder,
+                  color: AppColors.emeraldBorder,
                 ),
               ),
               child: Column(
@@ -193,7 +193,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.goldSoft,
-                          side: const BorderSide(color: AppColors.goldDim),
+                          side: const BorderSide(color: AppColors.emeraldBorder),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),

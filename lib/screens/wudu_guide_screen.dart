@@ -364,7 +364,7 @@ class _WuduGuideScreenState extends State<WuduGuideScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
-                    side: const BorderSide(color: AppColors.goldDim),
+                    side: const BorderSide(color: AppColors.emeraldBorder),
                   ),
                 ),
                 onPressed: _toggleAutoPlay,
@@ -418,7 +418,7 @@ class _WuduGuideScreenState extends State<WuduGuideScreen> {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: const Color(0xFF0D261E),
-                              border: Border.all(color: AppColors.gold, width: 1.4),
+                              border: Border.all(color: AppColors.emeraldBorder),
                             ),
                             child: Text(
                               f(s.step),

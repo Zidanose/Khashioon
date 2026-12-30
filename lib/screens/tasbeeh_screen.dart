@@ -145,7 +145,7 @@ class _TasbeehScreenState extends State<TasbeehScreen> {
                       fontSize: 13.5,
                     ),
                     side: BorderSide(
-                      color: selected ? AppColors.gold : AppColors.emeraldBorder,
+                      color: AppColors.emeraldBorder,
                     ),
                     onSelected: (_) {
                       setState(() {
@@ -181,7 +181,7 @@ class _TasbeehScreenState extends State<TasbeehScreen> {
                         color: selected ? AppColors.emeraldCard : AppColors.emeraldSurface,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: selected ? AppColors.goldSoft : AppColors.emeraldBorder,
+                          color: AppColors.emeraldBorder,
                         ),
                       ),
                       child: Text(

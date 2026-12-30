@@ -58,7 +58,7 @@ class KhatmahDuaScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: nightPaper ? AppColors.emeraldCard : const Color(0xFF0D261E),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.gold, width: 1.2),
+                  border: Border.all(color: AppColors.emeraldBorder),
                 ),
                 child: const Text(
                   'دُعَاءُ خَتْمِ الْقُرْآنِ الْكَرِيمِ',

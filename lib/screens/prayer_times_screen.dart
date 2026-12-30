@@ -115,7 +115,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                           color: selected ? AppColors.emeraldCard : AppColors.emeraldDeep,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: selected ? AppColors.goldSoft : AppColors.emeraldBorder,
+                            color: AppColors.emeraldBorder,
                           ),
                         ),
                         child: ListTile(
@@ -632,7 +632,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                       color: isNext ? AppColors.emeraldCard : AppColors.emeraldSurface,
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(
-                        color: isNext ? AppColors.gold : AppColors.emeraldBorder,
+                        color: AppColors.emeraldBorder,
                         width: isNext ? 1.3 : 1,
                       ),
                     ),

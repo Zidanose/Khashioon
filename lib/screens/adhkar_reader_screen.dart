@@ -547,7 +547,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                                         shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(16),
                                           side: _voice.isPlaying
-                                              ? const BorderSide(color: AppColors.goldDim)
+                                              ? const BorderSide(color: AppColors.emeraldBorder)
                                               : BorderSide.none,
                                         ),
                                       ),
@@ -652,7 +652,7 @@ class _ModeChoiceCard extends StatelessWidget {
           color: selected ? AppColors.emeraldCard : AppColors.emeraldDeep,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: selected ? AppColors.goldSoft : AppColors.emeraldBorder,
+            color: AppColors.emeraldBorder,
             width: selected ? 1.5 : 1,
           ),
         ),
