@@ -32,6 +32,10 @@
 	<string>يستخدم تطبيق خاشعون الميكروفون محلياً فقط عند تفعيل ميزة الاستماع الذكي للأذكار لمعرفة انتهائك من الترديد والانتقال تلقائياً للذكر التالي، دون تسجيل أو حفظ أي صوت.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>يستخدم تطبيق خاشعون التعرف الصوتي المحلي لتتبع ترديد الأذكار والانتقال التلقائي للذكر التالي بدون لمس الشاشة.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
