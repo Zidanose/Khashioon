@@ -35,10 +35,10 @@
         android:supportsRtl="true"
         android:allowBackup="false">
         <activity
-            android:name=".MainActivity"
+            android:name="com.khashioon.app.MainActivity"
+            android:enabled="true"
             android:exported="true"
             android:launchMode="singleTop"
-            android:taskAffinity=""
             android:theme="@style/LaunchTheme"
             android:screenOrientation="portrait"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"

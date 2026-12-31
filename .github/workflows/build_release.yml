@@ -243,6 +243,12 @@ jobs:
           flutter build appbundle --release
           cp build/app/outputs/flutter-apk/app-release.apk build/Khashioon-Android.apk
           cp build/app/outputs/bundle/release/app-release.aab build/Khashioon-GooglePlay.aab
+          AAPT2=$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name aapt2 2>/dev/null | sort -V | tail -n 1)
+          if [ -n "$AAPT2" ]; then
+            echo "=== AAPT2 BADGING VERIFICATION ==="
+            "$AAPT2" dump badging build/Khashioon-Android.apk | grep -E "package:|launchable-activity:|application-label|uses-feature"
+            "$AAPT2" dump badging build/Khashioon-Android.apk | grep -q "launchable-activity:" || { echo "ERROR: Missing launchable-activity!"; exit 1; }
+          fi
 
       - name: Upload Android APK artifact
         uses: actions/upload-artifact@v4
