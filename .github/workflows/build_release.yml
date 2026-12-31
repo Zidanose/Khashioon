@@ -246,8 +246,12 @@ jobs:
           AAPT2=$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name aapt2 2>/dev/null | sort -V | tail -n 1)
           if [ -n "$AAPT2" ]; then
             echo "=== AAPT2 BADGING VERIFICATION ==="
-            "$AAPT2" dump badging build/Khashioon-Android.apk | grep -E "package:|launchable-activity:|application-label|uses-feature"
-            "$AAPT2" dump badging build/Khashioon-Android.apk | grep -q "launchable-activity:" || { echo "ERROR: Missing launchable-activity!"; exit 1; }
+            "$AAPT2" dump badging build/Khashioon-Android.apk | grep -E "package:|launchable-activity:|application:|uses-feature"
+            if ! "$AAPT2" dump badging build/Khashioon-Android.apk | grep -q "launchable-activity:"; then
+              echo "ERROR: Missing launchable-activity! Dumping merged manifest:"
+              cat build/app/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml 2>/dev/null || find build -name "AndroidManifest.xml" -exec head -n 100 {} +
+              exit 1
+            fi
           fi
 
       - name: Upload Android APK artifact
