@@ -775,10 +775,8 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
     await prefs.setBool(_kMushafNightMode, _nightPaper);
   }
 
-  static String _mushafPageUrl(int pageNumber) {
-    final padded = pageNumber.toString().padLeft(3, '0');
-    return 'https://files.quran.app/hafs/madani/width_1024/page$padded.png';
-  }
+  static String _mushafPageUrl(int pageNumber) =>
+      'https://cdn.jsdelivr.net/gh/QuranHub/quran-pages-images@main/kfgqpc/hafs-wasat/$pageNumber.jpg';
 
   void _precacheSurroundingPages(int centerPage) {
     if (!mounted) return;
@@ -1206,11 +1204,18 @@ class _FullScreenMushafPage extends StatelessWidget {
         nightPaper ? AppColors.goldSoft : const Color(0xFF0E6B47);
     final Color mutedInk = nightPaper ? AppColors.goldSoft : const Color(0xFF4E432C);
 
-    // مصفوفة عكس الألوان للوضع الليلي حتى يصبح خط المصحف أبيض ناصعاً على الخلفية الزمردية
-    const invertMatrix = ColorFilter.matrix(<double>[
-      -1, 0, 0, 0, 245,
-      0, -1, 0, 0, 247,
-      0, 0, -1, 0, 245,
+    // مصفوفة ذكية للوضع الليلي تحوّل خلفية الورق البيضاء إلى نفس لون الخلفية الزمردية تماماً (بدون أي مربع أسود)
+    // وتجعل خط المصحف أبيض ناصعاً وأرقام الآيات ملوّنة واضحة
+    final double bgR = paperBg.r * 255.0;
+    final double bgG = paperBg.g * 255.0;
+    final double bgB = paperBg.b * 255.0;
+    const double inkR = 240.0;
+    const double inkG = 245.0;
+    const double inkB = 242.0;
+    final nightSeamlessMatrix = ColorFilter.matrix(<double>[
+      (bgR - inkR) / 255.0, 0, 0, 0, inkR,
+      0, (bgG - inkG) / 255.0, 0, 0, inkG,
+      0, 0, (bgB - inkB) / 255.0, 0, inkB,
       0, 0, 0, 1, 0,
     ]);
 
@@ -1304,7 +1309,7 @@ class _FullScreenMushafPage extends StatelessWidget {
 
     Widget rawImg = Image.network(
       mushafImageUrl,
-      fit: pageNumber <= 2 ? BoxFit.contain : BoxFit.fill,
+      fit: BoxFit.fill,
       width: double.infinity,
       height: double.infinity,
       gaplessPlayback: true,
@@ -1325,10 +1330,25 @@ class _FullScreenMushafPage extends StatelessWidget {
       errorBuilder: (_, __, ___) => offlineFallback(),
     );
 
-    // صورة مصحف المدينة الشفافة بدون أي إطار أو تسطير أو مربع أسود في الوضع الليلي
+    // في صفحات المتن (٣..٦٠٤): قصّ دقيق بالبكسل لإزالة الإطار الخارجي فقط مع إبقاء الـ ١٥ سطراً
+    // وأرقام الآيات الملوّنة مالية الشاشة بالكامل بدون قص أي حرف أو تشكيل (قياسات دقيقة: 84.26% عرض × 89.29% ارتفاع)
+    if (pageNumber > 2) {
+      rawImg = ClipRect(
+        child: Transform.scale(
+          scaleX: 1.19,
+          scaleY: 1.125,
+          child: rawImg,
+        ),
+      );
+    }
+
+    // مزج سلس مع خلفية الصفحة في الوضعين: النهاري (Multiply) والليلي (تحويل مباشر لنفس لون paperBg بدون مربع أسود)
     final Widget mushafImg = nightPaper
-        ? ColorFiltered(colorFilter: invertMatrix, child: rawImg)
-        : rawImg;
+        ? ColorFiltered(colorFilter: nightSeamlessMatrix, child: rawImg)
+        : ColorFiltered(
+            colorFilter: ColorFilter.mode(paperBg, BlendMode.multiply),
+            child: rawImg,
+          );
 
     final firstSurah = pageData.isNotEmpty ? (pageData.first['surah'] as int) : 1;
     final firstVerse = pageData.isNotEmpty ? (pageData.first['start'] as int) : 1;
@@ -1408,12 +1428,12 @@ class _FullScreenMushafPage extends StatelessWidget {
                   ),
                 ),
 
-                // متن المصحف متناسق ومالي الشاشة بالكامل بدون أي إطار أو تسطير
+                // متن المصحف متناسق ومالي الشاشة بالكامل
                 Expanded(
                   child: Padding(
                     padding: EdgeInsets.symmetric(
-                      horizontal: pageNumber <= 2 ? 12 : 4,
-                      vertical: pageNumber <= 2 ? 10 : 2,
+                      horizontal: pageNumber <= 2 ? 6 : 2,
+                      vertical: pageNumber <= 2 ? 4 : 0,
                     ),
                     child: mushafImg,
                   ),
