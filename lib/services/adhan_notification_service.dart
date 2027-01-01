@@ -115,7 +115,7 @@ class AdhanNotificationService {
     try {
       await init();
       if (!_initialized) return;
-      for (var cid = 100; cid < 120; cid++) {
+      for (var cid = 100; cid < 160; cid++) {
         await _plugin.cancel(cid);
       }
 
@@ -167,12 +167,75 @@ class AdhanNotificationService {
         }
       }
 
+      // على الآيفون (iOS): نظام آبل يحدّد مدة صوت الإشعار الواحد بـ 30 ثانية كحد أقصى؛
+      // لذلك نجدول 6 مقاطع متتابعة (كل مقطع 29 ثانية = قرابة 3 دقائق كاملة) لأقرب 5 صلوات
+      // حتى يكمل الأذان من «الله أكبر» إلى «لا إله إلا الله» متصلاً بدون انقطاع!
+      if (!kIsWeb && Platform.isIOS && voice.rawResourceName != null) {
+        final upcoming = <PrayerTimeEntry>[];
+        for (final day in days) {
+          for (final entry in controller.entriesForDate(day)) {
+            if (!entry.hasAdhanToggle) continue;
+            if (!controller.isAlertEnabled(entry.key)) continue;
+            if (!entry.time.isAfter(now.add(const Duration(seconds: 5)))) {
+              continue;
+            }
+            upcoming.add(entry);
+            if (upcoming.length >= 5) break;
+          }
+          if (upcoming.length >= 5) break;
+        }
+
+        const totalSegments = 6;
+        const segmentSeconds = 29;
+        final payload = voice.assetPath != null ? 'adhan:${voice.assetPath}' : null;
+
+        for (final entry in upcoming) {
+          final name = _prayerLabel(entry.key, isArabic: isArabic);
+          final title = isArabic
+              ? 'حان الآن موعد صلاة $name'
+              : 'Time for $name Prayer';
+          final body = isArabic
+              ? 'حيّ على الصلاة — افتح خَاشِعُونَ للصلاة بخشوع'
+              : 'Open Khashi\'oon for a calm, focused prayer';
+
+          for (var seg = 1; seg <= totalSegments; seg++) {
+            final segTime = entry.time.add(
+              Duration(seconds: (seg - 1) * segmentSeconds),
+            );
+            final scheduled = tz.TZDateTime.from(segTime, tz.local);
+            final iosDetails = NotificationDetails(
+              iOS: DarwinNotificationDetails(
+                presentAlert: true,
+                presentBanner: true,
+                presentList: seg == 1,
+                presentSound: true,
+                sound: '${voice.rawResourceName!}_p$seg.caf',
+                threadIdentifier: 'khashioon_adhan_${entry.key}',
+                interruptionLevel: InterruptionLevel.timeSensitive,
+              ),
+            );
+            await _plugin.zonedSchedule(
+              id++,
+              title,
+              seg == 1 ? body : (isArabic ? 'يتواصل الأذان…' : 'Adhan continuing…'),
+              scheduled,
+              iosDetails,
+              payload: payload,
+              androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+              uiLocalNotificationDateInterpretation:
+                  UILocalNotificationDateInterpretation.absoluteTime,
+            );
+          }
+        }
+        return;
+      }
+
       final channelId = '${_channelId}_v2_${voice.id}';
       final androidSound = voice.rawResourceName != null
           ? RawResourceAndroidNotificationSound(voice.rawResourceName!)
           : null;
       final iosSound = voice.rawResourceName != null
-          ? '${voice.rawResourceName!}.caf'
+          ? '${voice.rawResourceName!}_p1.caf'
           : null;
 
       // إنشاء القناة صراحةً على أندرويد بصوت الأذان ووضع المنبّه (Alarm) لضمان خروج الصوت في الخلفية
@@ -335,8 +398,9 @@ class AdhanNotificationService {
 
       final list = isArabic ? _kPopupAdhkarAr : _kPopupAdhkarEn;
       final now = DateTime.now();
-      // جدولة حتى 24 تنبيهاً منبثقاً قادماً على مدار اليوم
-      for (var i = 0; i < 24; i++) {
+      // على الآيفون نحدّها بـ 18 تنبيهاً حتى نبقى دائماً دون حد آبل (64 إشعاراً مجدولاً) مع مقاطع الأذان
+      final maxPopups = (!kIsWeb && Platform.isIOS) ? 18 : 24;
+      for (var i = 0; i < maxPopups; i++) {
         final fireAt = now.add(Duration(minutes: intervalMinutes * (i + 1)));
         final scheduled = tz.TZDateTime.from(fireAt, tz.local);
         final text = list[i % list.length];
