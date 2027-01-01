@@ -776,11 +776,8 @@ class _MushafPageReaderScreenState extends State<MushafPageReaderScreen> {
   }
 
   static String _mushafPageUrl(int pageNumber) {
-    if (pageNumber <= 2) {
-      final padded = pageNumber.toString().padLeft(3, '0');
-      return 'https://files.quran.app/hafs/madani/width_1024/page$padded.png';
-    }
-    return 'https://cdn.jsdelivr.net/gh/QuranHub/quran-pages-images@main/kfgqpc/hafs-wasat/$pageNumber.jpg';
+    final padded = pageNumber.toString().padLeft(3, '0');
+    return 'https://files.quran.app/hafs/madani/width_1024/page$padded.png';
   }
 
   void _precacheSurroundingPages(int centerPage) {
@@ -1207,7 +1204,7 @@ class _FullScreenMushafPage extends StatelessWidget {
     final Color inkColor = nightPaper ? AppColors.textPrimary : const Color(0xFF111111);
     final Color ayahNumColor =
         nightPaper ? AppColors.goldSoft : const Color(0xFF0E6B47);
-    final Color mutedInk = nightPaper ? AppColors.goldDim : const Color(0xFF6B5E44);
+    final Color mutedInk = nightPaper ? AppColors.goldSoft : const Color(0xFF4E432C);
 
     // مصفوفة عكس الألوان للوضع الليلي حتى يصبح خط المصحف أبيض ناصعاً على الخلفية الزمردية
     const invertMatrix = ColorFilter.matrix(<double>[
@@ -1328,26 +1325,10 @@ class _FullScreenMushafPage extends StatelessWidget {
       errorBuilder: (_, __, ___) => offlineFallback(),
     );
 
-    // قصّ الإطار الخارجي بالكامل في صفحات المتن (٣..٦٠٤) حتى لا يظهر أي فريم ذهبي أو زخرفي نهائياً
-    if (pageNumber > 2) {
-      rawImg = ClipRect(
-        child: Transform.scale(
-          scaleX: 1.22,
-          scaleY: 1.19,
-          child: rawImg,
-        ),
-      );
-    }
-
-    // مزج خلفية الصفحة بسلاسة مع لون ورق الورد (كريمي / ذهبي / أخضر مكتمل) مع بقاء أرقام الآيات ملوّنة
+    // صورة مصحف المدينة الشفافة بدون أي إطار أو تسطير أو مربع أسود في الوضع الليلي
     final Widget mushafImg = nightPaper
         ? ColorFiltered(colorFilter: invertMatrix, child: rawImg)
-        : (pageNumber <= 2
-            ? rawImg
-            : ColorFiltered(
-                colorFilter: ColorFilter.mode(paperBg, BlendMode.multiply),
-                child: rawImg,
-              ));
+        : rawImg;
 
     final firstSurah = pageData.isNotEmpty ? (pageData.first['surah'] as int) : 1;
     final firstVerse = pageData.isNotEmpty ? (pageData.first['start'] as int) : 1;
@@ -1363,23 +1344,23 @@ class _FullScreenMushafPage extends StatelessWidget {
             bottom: true,
             child: Column(
               children: [
-                // شريط علوي مضغوط جداً لاسم السورة والجزء
+                // شريط علوي واضح: اسم السورة فوق على اليمين والجزء على الشمال
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 2, 14, 0),
+                  padding: const EdgeInsets.fromLTRB(54, 4, 16, 4),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
                         surahNameAr,
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: 13.5,
                           fontWeight: FontWeight.w700,
                           color: mutedInk,
                         ),
                       ),
                       if (isCompleted)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 1),
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
                           decoration: BoxDecoration(
                             color: nightPaper
                                 ? const Color(0xFF174A36)
@@ -1398,7 +1379,7 @@ class _FullScreenMushafPage extends StatelessWidget {
                         )
                       else if (isInTodayWird)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 1),
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
                           decoration: BoxDecoration(
                             color: nightPaper
                                 ? AppColors.emeraldCard
@@ -1418,7 +1399,7 @@ class _FullScreenMushafPage extends StatelessWidget {
                       Text(
                         juzLabelAr,
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: 13.5,
                           fontWeight: FontWeight.w700,
                           color: mutedInk,
                         ),
@@ -1427,10 +1408,13 @@ class _FullScreenMushafPage extends StatelessWidget {
                   ),
                 ),
 
-                // متن المصحف مالي الصفحة بالكامل من الحافة للحافة
+                // متن المصحف متناسق ومالي الشاشة بالكامل بدون أي إطار أو تسطير
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 0),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: pageNumber <= 2 ? 12 : 4,
+                      vertical: pageNumber <= 2 ? 10 : 2,
+                    ),
                     child: mushafImg,
                   ),
                 ),
