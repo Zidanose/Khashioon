@@ -41,7 +41,7 @@ class AdhanPlaybackService : Service() {
         }
 
         val title = intent?.getStringExtra(EXTRA_TITLE) ?: "حان الآن موعد الصلاة"
-        val body = intent?.getStringExtra(EXTRA_BODY) ?: "حيّ على الصلاة — خَاشِعُونَ"
+        val body = intent?.getStringExtra(EXTRA_BODY) ?: "حيّ على الصلاة"
         val rawName = intent?.getStringExtra(EXTRA_RAW_NAME) ?: "adhan_naqshabandi"
         val stopLabel = intent?.getStringExtra(EXTRA_STOP_LABEL) ?: "إيقاف الأذان"
 

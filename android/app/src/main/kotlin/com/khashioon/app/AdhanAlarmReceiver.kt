@@ -41,7 +41,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                 if (triggerAt <= now + 3000L) return@forEachIndexed
 
                 val title = (item["title"] as? String) ?: "حان الآن موعد الصلاة"
-                val body = (item["body"] as? String) ?: "حيّ على الصلاة — خَاشِعُونَ"
+                val body = (item["body"] as? String) ?: "حيّ على الصلاة"
                 val rawName = (item["rawName"] as? String) ?: "adhan_naqshabandi"
                 val stopLabel = (item["stopLabel"] as? String) ?: "إيقاف الأذان"
 
@@ -92,7 +92,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
             )
             putExtra(
                 AdhanPlaybackService.EXTRA_BODY,
-                intent?.getStringExtra(AdhanPlaybackService.EXTRA_BODY) ?: "حيّ على الصلاة — خَاشِعُونَ"
+                intent?.getStringExtra(AdhanPlaybackService.EXTRA_BODY) ?: "حيّ على الصلاة"
             )
             putExtra(
                 AdhanPlaybackService.EXTRA_RAW_NAME,
